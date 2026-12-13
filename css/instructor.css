@@ -1,0 +1,468 @@
+/* Instructor screens: attendance sheet toolbar and roster, QR session, class page and schedule editor. */
+
+/* ---- Toolbar ---- */
+.toolbar .search {
+  flex: 1 1 180px;
+  position: relative;
+}
+
+.toolbar .search .ic {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+
+.toolbar .search input {
+  padding-left: 32px;
+}
+
+.toolbar select {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.toolbar > .btn,
+.toolbar > select,
+.toolbar .search input {
+  height: 38px;
+  min-height: 38px;
+  box-sizing: border-box;
+}
+
+.toolbar > .btn {
+  padding: 0 14px;
+  font-size: .9rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  row-gap: 10px;
+  margin-bottom: 6px;
+}
+
+.toolbar > select,
+.toolbar > .btn {
+  height: 38px;
+  min-height: 38px;
+}
+
+/* ---- Summary bar ---- */
+.sumbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 20px;
+}
+
+.progress small {
+  white-space: nowrap;
+}
+
+.sumbar .chips {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sumbar .chip {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.progress .bar {
+  display: flex;
+}
+
+.progress .bar > i {
+  position: relative;
+  height: 100%;
+  display: block;
+  border-radius: 0;
+}
+
+/* ---- Roster ---- */
+.hint {
+  font-size: .75rem;
+  color: var(--muted);
+  display: none;
+  line-height: 1.4;
+  margin: 0 0 8px;
+}
+
+.roster {
+  display: flex;
+  flex-direction: column;
+}
+
+.roster-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  outline-offset: -2px;
+  padding: 10px 6px;
+  gap: 8px;
+}
+
+.roster-row:focus-visible {
+  background: var(--blue-soft);
+}
+
+.who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.who .nm {
+  font-weight: 600;
+  font-size: .92rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.who .sid {
+  font-size: .74rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: 22px;
+  gap: 8px;
+  line-height: 1.3;
+}
+
+.roster-row .controls {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.seg {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+
+.seg button {
+  flex: 1;
+  min-height: 38px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-weight: 700;
+  font-size: .85rem;
+  padding: 0 4px;
+  color: var(--muted);
+}
+
+.seg button .full {
+  display: none;
+}
+
+.seg button.p[aria-pressed="true"] {
+  background: var(--p-s);
+  border-color: var(--p-s);
+  color: #fff;
+}
+
+.seg button.l[aria-pressed="true"] {
+  background: var(--l-s);
+  border-color: var(--l-s);
+  color: #fff;
+}
+
+.seg button.a[aria-pressed="true"] {
+  background: var(--a-s);
+  border-color: var(--a-s);
+  color: #fff;
+}
+
+.seg button.e[aria-pressed="true"] {
+  background: var(--e-s);
+  border-color: var(--e-s);
+  color: #fff;
+}
+
+.note-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--card);
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--muted);
+}
+
+.note-btn.has {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.who .sid .badge {
+  font-size: .72rem;
+  padding: 0 8px;
+  height: 22px;
+}
+
+.roster.locked .seg,
+.roster.locked .note-btn {
+  pointer-events: none;
+  opacity: .45;
+}
+
+/* ---- QR check-in session ---- */
+.session {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+  align-items: center;
+}
+
+.session .qr {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 168px;
+  padding: 0;
+  border: 0;
+  background: #fff;
+}
+
+.session .qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.session .code {
+  font-weight: 800;
+  letter-spacing: .2em;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+  font-size: 3.2rem;
+  line-height: 1;
+  margin: 0;
+}
+
+.countdown {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.qr {
+  position: relative;
+  overflow: hidden;
+}
+
+.qr svg {
+  position: relative;
+  z-index: 1;
+}
+
+.session > .stack {
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+.session .code + div {
+  margin-top: -2px;
+}
+
+.session .countdown {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Filters ---- */
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: end;
+}
+
+.filters .wide {
+  grid-column: 1 / -1;
+}
+
+.filters .meta {
+  display: none;
+}
+
+/* ---- Class page ---- */
+.add-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px 14px 14px;
+}
+
+/* ---- Schedule editor ---- */
+.slots {
+  display: grid;
+  gap: 8px;
+}
+
+.slot-row {
+  display: grid;
+  grid-template-columns: 84px 1fr 1fr 40px;
+  gap: 6px;
+  align-items: center;
+}
+
+.slot-row select,
+.slot-row input {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  min-width: 0;
+}
+
+.slot-add {
+  margin-top: 8px;
+}
+
+@media (max-width: 759px) {
+  .toolbar .search {
+    flex: 1 1 100%;
+  }
+  .toolbar > select,
+  .toolbar > .btn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .roster-row {
+    padding: 12px 6px;
+  }
+  .filters .field {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .filters .field input,
+  .filters .field select {
+    width: 100%;
+  }
+}
+
+@media (max-width: 639px) {
+  .toolbar > .btn.gold {
+    flex: 1 1 100%;
+  }
+  .add-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 559px) {
+  .session {
+    text-align: center;
+    justify-items: center;
+    padding: 18px 16px;
+    gap: 14px;
+  }
+  .session .qr {
+    width: min(100%, 250px);
+    max-width: 250px;
+    margin: 0 auto;
+  }
+  .session > .stack {
+    align-items: center;
+    width: 100%;
+    gap: 8px !important;
+  }
+  .session .code {
+    font-size: 2.6rem;
+    letter-spacing: .16em;
+    padding-left: .16em;
+  }
+  .session .row-flex {
+    justify-content: center;
+  }
+  .session > .stack small {
+    max-width: 32ch;
+  }
+}
+
+@media (max-width: 479px) {
+  .toolbar > select,
+  .toolbar > .btn {
+    flex: 1 1 calc(50% - 5px);
+  }
+  .toolbar > .btn.gold {
+    flex: 1 1 100%;
+  }
+}
+
+@media (min-width: 560px) {
+  .session {
+    align-items: stretch;
+  }
+  .session .qr {
+    margin: 0;
+    align-self: start;
+    width: 164px;
+    max-width: none;
+  }
+  .session > .stack {
+    align-self: stretch;
+    padding: 0;
+  }
+}
+
+@media (min-width: 640px) {
+  .session {
+    grid-template-columns: auto 1fr;
+  }
+}
+
+@media (min-width: 760px) {
+  .roster-row {
+    grid-template-columns: minmax(220px, 1fr) 330px;
+  }
+  .seg button {
+    min-height: 32px;
+  }
+  .seg button .full {
+    display: inline;
+  }
+  .seg button .short {
+    display: none;
+  }
+  .note-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .hint {
+    display: block;
+  }
+  .filters {
+    grid-template-columns: 2fr 1fr 1.2fr;
+  }
+  .filters .wide {
+    grid-column: auto;
+  }
+  .filters .meta {
+    display: flex;
+    flex-direction: column;
+  }
+}

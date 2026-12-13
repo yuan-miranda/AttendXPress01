@@ -1,0 +1,361 @@
+/* App shell: top bar, side/bottom navigation, page wrapper and page entrance animation. */
+
+/* ---- Top bar ---- */
+[data-theme="dark"] .topbar {
+  background: #0a0a0a;
+  border-bottom: 1px solid var(--line);
+}
+
+[data-theme="dark"] .role-switch {
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .role-switch button[aria-pressed="true"] {
+  background: #f2f2f2;
+  color: #0a0a0a;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 10px;
+  background: var(--blue);
+  color: #fff;
+}
+
+.topbar .icon-btn {
+  color: #fff;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.logo {
+  background: var(--gold);
+  color: #0b2a57;
+  font-weight: 800;
+  border-radius: 4px;
+  padding: 3px 7px;
+  font-size: .85rem;
+  flex: none;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.brand-text strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: .92rem;
+}
+
+.brand-text small {
+  color: rgba(255, 255, 255, .8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: .72rem;
+}
+
+.clock {
+  display: none;
+  flex-direction: column;
+  text-align: right;
+  line-height: 1.15;
+}
+
+.clock span {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: .9rem;
+}
+
+.clock small {
+  color: rgba(255, 255, 255, .8);
+  font-size: .72rem;
+}
+
+.role-switch {
+  display: flex;
+  border: 1px solid rgba(255, 255, 255, .45);
+  border-radius: var(--r);
+  overflow: hidden;
+  flex: none;
+}
+
+.role-switch button {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  padding: 5px 10px;
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.role-switch button[aria-pressed="true"] {
+  background: var(--gold);
+  color: #0b2a57;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r);
+  border: 0;
+  background: transparent;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+
+.icon-btn:hover {
+  background: rgba(127, 127, 127, .18);
+}
+
+.side-toggle {
+  display: none;
+}
+
+/* ---- App shell ---- */
+body::before {
+  content: "STI";
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  transform: translate(-50%, -50%) rotate(-24deg);
+  font-size: min(46vw, 440px);
+  font-weight: 900;
+  letter-spacing: -.04em;
+  line-height: 1;
+  color: var(--blue);
+  opacity: .055;
+  pointer-events: none;
+  user-select: none;
+}
+
+[data-theme="dark"] body::before {
+  color: #fff;
+  opacity: .04;
+}
+
+.app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+main {
+  padding: 12px 12px 76px;
+  max-width: 1040px;
+  width: 100%;
+  margin: 0 auto;
+  outline: none;
+  min-width: 0;
+}
+
+/* ---- Page ---- */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.page-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.page-head p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.page > * {
+  animation: fade-up .32s var(--ease) both;
+}
+
+.page > *:nth-child(2) {
+  animation-delay: .04s;
+}
+
+.page > *:nth-child(3) {
+  animation-delay: .08s;
+}
+
+.page > *:nth-child(4) {
+  animation-delay: .12s;
+}
+
+.page > *:nth-child(5) {
+  animation-delay: .16s;
+}
+
+.page > *:nth-child(n + 6) {
+  animation-delay: .2s;
+}
+
+/* ---- Utilities ---- */
+.grid > *,
+.page > *,
+.stack > * {
+  min-width: 0;
+}
+
+/* ---- Navigation ---- */
+.nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 2px 5px;
+  font-size: .68rem;
+  color: var(--muted);
+  position: relative;
+  font-weight: 600;
+}
+
+.nav button .ic {
+  width: 1.35em;
+  height: 1.35em;
+}
+
+.nav button[aria-current="page"] {
+  color: var(--blue);
+}
+
+.nav .count {
+  position: absolute;
+  top: 2px;
+  left: calc(50% + 6px);
+  background: var(--a-s);
+  color: #fff;
+  border-radius: 50%;
+  font-size: .62rem;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+@media (min-width: 640px) {
+  .clock {
+    display: flex;
+  }
+  main {
+    padding: 16px 16px 76px;
+  }
+}
+
+@media (min-width: 900px) {
+  .topbar {
+    grid-column: 1 / -1;
+  }
+  .side-toggle {
+    display: inline-grid;
+  }
+  .app {
+    grid-template-columns: var(--side-w) minmax(0, 1fr);
+    transition: grid-template-columns .3s var(--ease);
+  }
+  .app.collapsed {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+  .app.collapsed .nav .count {
+    position: absolute;
+    top: 1px;
+    right: 2px;
+    margin: 0;
+  }
+  main {
+    padding-bottom: 32px;
+  }
+  .app.collapsed .nav button span.lbl {
+    display: inline-block;
+    max-width: 0;
+    opacity: 0;
+  }
+  .app.collapsed .nav button {
+    gap: 0;
+  }
+  .app.collapsed .side-toggle .ic {
+    transform: rotate(90deg);
+  }
+  .nav {
+    position: sticky;
+    top: 52px;
+    align-self: start;
+    height: calc(100vh - 52px);
+    flex-direction: column;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+    padding: 8px;
+    gap: 2px;
+    overflow: hidden;
+  }
+  .nav button {
+    flex: none;
+    flex-direction: row;
+    gap: 10px;
+    font-size: .9rem;
+    padding: 8px 10px;
+    border-radius: var(--r);
+    text-align: left;
+  }
+  .nav button .ic {
+    width: 1.2em;
+    height: 1.2em;
+  }
+  .nav button[aria-current="page"] {
+    background: var(--blue-soft);
+  }
+  .nav .count {
+    position: static;
+    margin-left: auto;
+  }
+  .nav button span.lbl {
+    display: inline-block;
+    max-width: 160px;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 1;
+    transition: max-width .3s var(--ease), opacity .2s var(--ease);
+  }
+}

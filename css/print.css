@@ -1,0 +1,61 @@
+/* Print layout for reports. */
+
+@media print {
+  body::before {
+    display: none;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .no-print,
+  .nav,
+  .topbar,
+  .toasts {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  .app {
+    display: block;
+  }
+  main {
+    padding: 0;
+    max-width: none;
+  }
+  .card {
+    border: 0;
+    padding: 0;
+  }
+  table.tbl th {
+    background: #eee;
+    color: #000;
+  }
+  table.tbl td,
+  table.tbl th {
+    border: 1px solid #999;
+    padding: 3px 6px;
+  }
+  table.tbl tr.warn td {
+    background: #fff2b8 !important;
+  }
+  table.tbl tr.crit td {
+    background: #f6c9cb !important;
+  }
+  .badge {
+    border: 1px solid #999;
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .x-btn {
+    display: none;
+  }
+  th.sortable {
+    cursor: default;
+  }
+  th.sortable::after {
+    display: none;
+  }
+}

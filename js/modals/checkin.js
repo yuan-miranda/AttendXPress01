@@ -1,0 +1,135 @@
+/* Student modals: check in with a code or QR scan, request a check-in, and request an excuse.
+   Phones in the simple view get compact versions of each. */
+import { $, esc, fmtDate, todayStr } from '../utils.js';
+import { ic } from '../icons.js';
+import { S, me, isSimple } from '../state.js';
+import { hasDay, firstStart } from '../schedule.js';
+import { activeSessions, excusable } from '../attendance.js';
+import { doCheckIn } from '../checkin.js';
+import { toast, openModal, closeModal, modalHead, onModalClose } from '../ui.js';
+import { render } from '../render.js';
+
+const needStudent = () => { if (!me) { toast('Pick your name first.'); return true; } return false; };
+
+/* ---- excuse ---- */
+export function openExcuse(code, date) {
+  if (needStudent()) return;
+  const list = excusable(me);
+  if (!list.length) { toast('You have no absences to excuse.'); return; }
+  openModal(`${modalHead('Request excuse')}
+      <form data-form="excuse" class="stack">
+        <select name="ab" aria-label="Absence" required>${list.map(a => `<option value="${esc(a.code)}|${a.date}"${a.code === code && a.date === date ? ' selected' : ''}>${esc(fmtDate(a.date))} - ${esc(a.code)}</option>`).join('')}</select>
+        <textarea name="reason" required maxlength="300" aria-label="Reason" placeholder="Reason, e.g. I was sick and went to the clinic."></textarea>
+        <label class="row-flex"><input type="checkbox" name="doc"> <span>I will submit a medical certificate or letter</span></label>
+        <button class="btn primary sv-submit" type="submit">Send request</button>
+      </form>`);
+}
+
+/* ---- check-in request (no session open) ---- */
+export function openCheckinRequest(msg) {
+  if (needStudent()) return;
+  const today = todayStr(), wd = new Date().getDay();
+  const subs = S.subjects.filter(x => hasDay(x, wd)).sort((p, q) => firstStart(p).localeCompare(firstStart(q)));
+  if (!subs.length) { toast('No classes today, so there is nothing to check in to.'); return; }
+  const options = subs.map(s => `<option value="${esc(s.code)}">${esc(s.code)} - ${esc(s.name)} (today)</option>`).join('');
+  const intro = text => `<p class="${msg ? '' : 'muted'}" style="${msg ? 'color:var(--a)' : ''}">${esc(msg || text)}</p>`;
+  if (isSimple()) {
+    openModal(`${modalHead('Request check-in')}
+      <form data-form="checkinReq" class="stack">
+        ${intro('No check-in is open. Ask your instructor to check you in.')}
+        <select name="subject" aria-label="Class" required>${options}</select>
+        <input type="text" name="note" maxlength="120" aria-label="Note" placeholder="Note (optional)">
+        <button class="btn primary" type="submit">Send request</button>
+      </form>`);
+    return;
+  }
+  openModal(`${modalHead('Request to check in')}
+      <form data-form="checkinReq" class="stack">
+        ${intro('No check-in is open right now. Ask your instructor to let you check in for a class.')}
+        <label class="field"><span class="lbl">Class</span><select name="subject" required>${options}</select></label>
+        <label class="field"><span class="lbl">Date</span><input type="text" value="${esc(fmtDate(today, true))}" readonly></label>
+        <label class="field"><span class="lbl">Note (optional)</span><input type="text" name="note" maxlength="120" placeholder="Example: I was late, my phone had no signal."></label>
+        <div class="actions"><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn primary" type="submit">Send request</button></div>
+      </form>`);
+}
+
+/* ---- check in with a code ---- */
+const fmtCode = v => { const d = String(v || '').replace(/\D/g, '').slice(0, 6); return d.length > 3 ? d.slice(0, 3) + ' ' + d.slice(3) : d; };
+// grey "000 000" placeholder behind the typed digits
+const ghostFor = v => `<span style="color:transparent">${esc(v)}</span>${'000 000'.slice(v.length)}`;
+const codeInput = v => `<span class="code-inner"><span class="code-ghost" aria-hidden="true">${ghostFor(v)}</span><input type="text" name="code" inputmode="numeric" autocomplete="off" maxlength="7" value="${esc(v)}" required></span>`;
+
+/** Opens the code modal, or the request modal when no session is open. prefill comes from a QR link. */
+export function openCheckin(prefill, msg) {
+  if (needStudent()) return;
+  if (!activeSessions().length) { openCheckinRequest(msg); return; }
+  const v = fmtCode(prefill || '');
+  if (isSimple()) {
+    openModal(`${modalHead('Check in to class')}
+      <form data-form="checkin" class="stack">
+        <label class="field"><span class="lbl">6-digit code (shown by your instructor) or scan QR</span>
+          <div class="code-wrap sv-code">${codeInput(v)}<button type="button" class="scan-ic" data-act="scan" aria-label="Scan QR code">${ic('scanqr')}</button></div>
+        </label>
+        <p id="ciMsg" class="muted" role="alert"></p>
+        <button class="btn primary sv-submit" type="submit">Check in</button>
+      </form>`);
+  } else {
+    openModal(`${modalHead('Check in to class')}
+      <form data-form="checkin" class="stack">
+        <label class="field"><span class="lbl">6-digit class code (shown by your instructor)</span>
+          <div class="code-wrap">${codeInput(v)}</div>
+        </label>
+        <p id="ciMsg" class="muted" role="alert">You can also scan the QR code on the board.</p>
+        <div class="actions"><button type="button" class="btn" data-act="scan">${ic('camera')} Scan QR</button><button class="btn primary" type="submit">Check in</button></div>
+      </form>`);
+  }
+  const input = $('.code-wrap input'), ghost = $('.code-ghost');
+  if (input && ghost) input.addEventListener('input', () => { input.value = fmtCode(input.value); ghost.innerHTML = ghostFor(input.value); });
+}
+
+/** Success closes the modal (the button turns into CHECKED IN); errors reopen it with the message. */
+export function showCheckInResult(res, code) {
+  if (res.ok) { closeModal(); render(); return; }
+  openCheckin(code, res.msg);
+  const m = $('#ciMsg'); if (m) { m.textContent = res.msg; m.style.color = 'var(--a)'; }
+}
+
+/* ---- QR scan: BarcodeDetector where available, jsQR (vendor/jsqr.js) otherwise ---- */
+export async function openScan() {
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+    toast('This browser cannot scan here. Use your phone camera app on the QR, or type the code.'); return;
+  }
+  openModal(`${modalHead('Scan the QR code')}<video id="scanVid" playsinline muted></video>
+      <p id="scanMsg" class="muted">Point your camera at the QR code on the board.</p>
+      <div class="actions"><button class="btn" data-act="closeModal">Cancel</button></div>`);
+  let stream = null, stop = false;
+  const cleanup = () => { stop = true; if (stream) stream.getTracks().forEach(t => t.stop()); };
+  onModalClose(cleanup);
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const v = $('#scanVid'); if (!v) { cleanup(); return; }
+    v.srcObject = stream; await v.play();
+    const det = 'BarcodeDetector' in window ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+    const loop = async () => {
+      if (stop) return;
+      try {
+        let vals = [];
+        if (det) vals = (await det.detect(v)).map(c => c.rawValue);
+        else if (window.jsQR && v.videoWidth) {
+          const w = Math.min(640, v.videoWidth), h = Math.round(w * v.videoHeight / v.videoWidth);
+          cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h);
+          const r = window.jsQR(cx.getImageData(0, 0, w, h).data, w, h); if (r) vals = [r.data];
+        }
+        for (const raw of vals) {
+          const m = /[?&]code=(\d{6})/.exec(raw) || /^(\d{6})$/.exec(raw);   // a check-in link or a bare code
+          if (m) { closeModal(); showCheckInResult(doCheckIn(m[1]), m[1]); return; }
+        }
+      } catch { /* keep trying */ }
+      setTimeout(loop, 250);
+    };
+    loop();
+  } catch {
+    const msg = $('#scanMsg'); if (msg) msg.textContent = 'Could not open the camera. You can type the code instead.';
+  }
+}

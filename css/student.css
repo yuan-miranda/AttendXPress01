@@ -1,0 +1,382 @@
+/* Student screens: check-in button, subject cards and attendance calendar. */
+
+/* ---- Check-in button ---- */
+[data-theme="dark"] .checkin {
+  background: #f2f2f2;
+  color: #0a0a0a;
+}
+
+[data-theme="dark"] .checkin.open {
+  box-shadow: 0 0 0 3px #6b6b6b;
+  outline-color: #8a8a8a;
+}
+
+.checkin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 92px;
+  padding: 20px 22px;
+  border: 0;
+  border-radius: var(--r);
+  background: var(--gold);
+  color: #1b2a44;
+  text-align: left;
+}
+
+.checkin-tx {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.checkin-tx strong {
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.checkin-tx small {
+  color: #3b3a2a;
+  font-size: .88rem;
+}
+
+.checkin.open {
+  box-shadow: none;
+  outline: 2px dashed #a67c00;
+  outline-offset: -8px;
+}
+
+.checkin:hover {
+  filter: brightness(.96);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(255, 209, 0, .4);
+}
+
+.checkin:active {
+  transform: scale(.985);
+}
+
+.checkin.done,
+.checkin:disabled {
+  opacity: .45;
+  filter: grayscale(.6);
+  cursor: not-allowed;
+  box-shadow: none;
+  outline: none;
+  transform: none;
+}
+
+.checkin.done:hover {
+  transform: none;
+}
+
+.checkin.done .checkin-tx strong,
+.checkin:disabled .checkin-tx strong {
+  color: #7b8596;
+}
+
+a.checkin {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a.checkin.slip {
+  background: var(--blue);
+  color: #fff;
+}
+
+/* ---- Subject cards ---- */
+.subj-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.subj-ring {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.subj-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: .9rem;
+}
+
+.cnts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: .78rem;
+  color: var(--muted);
+}
+
+.cnts span {
+  white-space: nowrap;
+}
+
+.subj-info .subj-top {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ring {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  flex: none;
+}
+
+.ring svg {
+  width: 72px;
+  height: 72px;
+  transform: rotate(-90deg);
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 9;
+}
+
+.ring .bg {
+  stroke: var(--line);
+}
+
+.ring .pct {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: .95rem;
+}
+
+.left-s {
+  display: none;
+}
+
+.subj-ring.open {
+  grid-column: 1 / -1;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.subj-ring.open .ring,
+.subj-ring.open .ring svg {
+  width: 72px;
+  height: 72px;
+}
+
+.subj-ring.open .ring .pct {
+  font-size: .95rem;
+}
+
+.subj-ring.open .subj-info {
+  flex: 1;
+  font-size: .9rem;
+}
+
+.subj-log {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+
+.subj-log .list-row {
+  padding: 6px 10px;
+  font-size: .85rem;
+}
+
+.subj-grid {
+  grid-auto-flow: dense;
+}
+
+.ring .fg {
+  stroke-linecap: round;
+  transition: stroke-dasharray .4s var(--ease);
+  animation: ring-draw .8s var(--ease) both;
+}
+
+.subj-more {
+  flex: 1 0 100%;
+  width: 100%;
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: fade-in .25s ease-out;
+}
+
+/* ---- Calendar ---- */
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.cal .dow {
+  text-align: center;
+  font-size: .68rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.cal .day {
+  aspect-ratio: 1.3 / 1;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  font-size: .8rem;
+  border: 1px solid transparent;
+}
+
+.cal .day.out {
+  visibility: hidden;
+}
+
+.cal .day.today {
+  border-color: var(--blue);
+}
+
+.cal .day.p {
+  background: var(--p-bg);
+  color: var(--p);
+  font-weight: 700;
+}
+
+.cal .day.l {
+  background: var(--l-bg);
+  color: var(--l);
+  font-weight: 700;
+}
+
+.cal .day.a {
+  background: var(--a-bg);
+  color: var(--a);
+  font-weight: 700;
+}
+
+.cal .day.e {
+  background: var(--e-bg);
+  color: var(--e);
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  margin-right: 4px;
+}
+
+.cal .day:hover,
+.day:hover {
+  transform: none;
+}
+
+.cal .day:not(.out):hover {
+  filter: brightness(.95);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+
+@media (max-width: 899px) {
+  .checkin {
+    order: 99;
+    margin-top: auto;
+  }
+  main:has(.checkin) {
+    padding-bottom: 60px;
+  }
+  .page:has(.checkin) {
+    min-height: calc(100vh - 52px - 12px - 60px);
+  }
+}
+
+@media (max-width: 639px) {
+  .subj-ring {
+    padding: 12px 10px;
+    gap: 10px;
+    align-items: center;
+  }
+  .subj-ring .ring,
+  .subj-ring .ring svg {
+    width: 52px;
+    height: 52px;
+  }
+  .subj-ring .ring circle {
+    stroke-width: 10;
+  }
+  .subj-ring .ring .pct {
+    font-size: .7rem;
+  }
+  .subj-info {
+    font-size: .8rem;
+    gap: 1px;
+  }
+  .subj-info .sname {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.25;
+  }
+  .subj-info .cnts,
+  .subj-info .left-l {
+    display: none;
+  }
+  .subj-info .left-s {
+    display: block;
+    font-size: .75rem;
+  }
+  .subj-ring.open .subj-info .cnts {
+    display: flex;
+  }
+  .subj-ring.open .subj-info .left-l {
+    display: block;
+  }
+  .subj-ring.open .subj-info .left-s {
+    display: none;
+  }
+  .subj-ring.open .subj-info .sname {
+    display: block;
+    -webkit-line-clamp: unset;
+  }
+  .subj-ring.open .subj-info {
+    font-size: .9rem;
+  }
+  .subj-ring.open {
+    padding: 14px;
+  }
+  .grid.subj-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .checkin {
+    min-height: 92px;
+    padding: 16px;
+  }
+}
