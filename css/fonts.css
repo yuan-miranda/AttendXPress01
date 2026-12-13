@@ -1,14 +1,9 @@
 /* Selectable fonts (Settings > Font). Files in assets/fonts/ load only when a font is in use. */
-@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url("../assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700 900; font-display: swap; src: url("../assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); }
-@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap; src: url("../assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2"); }
 @font-face { font-family: "Lexend"; font-weight: 100 900; font-display: swap; src: url("../assets/fonts/lexend-latin-wght-normal.woff2") format("woff2"); }
 @font-face { font-family: "Figtree"; font-weight: 300 900; font-display: swap; src: url("../assets/fonts/figtree-latin-wght-normal.woff2") format("woff2"); }
 @font-face { font-family: "Plus Jakarta Sans"; font-weight: 200 800; font-display: swap; src: url("../assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2"); }
 @font-face { font-family: "Public Sans"; font-weight: 100 900; font-display: swap; src: url("../assets/fonts/public-sans-latin-wght-normal.woff2") format("woff2"); }
 
-html[data-font="atkinson"] { --font: "Atkinson Hyperlegible", system-ui, sans-serif; }
-html[data-font="atkinson-next"] { --font: "Atkinson Hyperlegible Next", system-ui, sans-serif; }
 html[data-font="lexend"] { --font: "Lexend", system-ui, sans-serif; }
 html[data-font="figtree"] { --font: "Figtree", system-ui, sans-serif; }
 html[data-font="jakarta"] { --font: "Plus Jakarta Sans", system-ui, sans-serif; }

@@ -2,7 +2,7 @@
 import { lsGet, lsSet } from './utils.js';
 
 export const FONTS = [
-  ['system', 'System'], ['atkinson', 'Atkinson Hyperlegible'], ['atkinson-next', 'Atkinson Hyperlegible Next'],
+  ['system', 'System'], 
   ['lexend', 'Lexend'], ['figtree', 'Figtree'], ['jakarta', 'Plus Jakarta Sans'], ['public', 'Public Sans']
 ];
 const KEY = 'attendxpress.font';
