@@ -3,6 +3,27 @@
 A student-friendly attendance app for **BSIT 2B, STI College Baliuag**: big buttons, plain words, made for phones first.
 Plain HTML, CSS and JavaScript. No frameworks, no build step, no packages to install.
 
+## Screenshots
+
+Student, simplified view (the default on phones), light and dark:
+
+<p>
+  <img src="docs/screenshots/student-simple.png" alt="Simplified student view" width="260">
+  <img src="docs/screenshots/student-simple-dark.png" alt="Simplified student view, dark mode" width="260">
+</p>
+
+Student, full view (home, subjects, attendance history):
+
+<p>
+  <img src="docs/screenshots/student-home.png" alt="Student home" width="260">
+  <img src="docs/screenshots/student-subjects.png" alt="Student subjects" width="260">
+  <img src="docs/screenshots/student-attendance.png" alt="Student attendance history" width="260">
+</p>
+
+Instructor attendance sheet:
+
+<img src="docs/screenshots/instructor-sheet.png" alt="Instructor attendance sheet" width="760">
+
 ## How to run it
 
 1. Install Python 3.8 or newer.
@@ -76,7 +97,8 @@ js/
   modals/             check-in / request / excuse / QR scan, subject editor, settings
   actions/            click actions (data-act) and form handlers (data-form), by feature
 vendor/               open-source libraries: qrcode-generator (MIT) and jsQR (QR scanning fallback)
-assets/               STI logo used in the QR code
+assets/               STI logo (QR code) and the bundled fonts
+docs/screenshots/     images used in this README
 ```
 
 ### How the code fits together
