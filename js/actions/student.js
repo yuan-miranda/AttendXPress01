@@ -36,7 +36,7 @@ export const actions = {
 };
 
 export const forms = {
-  checkin: f => { const code = f.code.value; showCheckInResult(doCheckIn(code), code); },
+  checkin: async f => { const code = f.code.value; showCheckInResult(await doCheckIn(code), code); },
   checkinReq: f => {
     const code = f.subject.value, date = todayStr();
     const cur = markOf(code, date, me);

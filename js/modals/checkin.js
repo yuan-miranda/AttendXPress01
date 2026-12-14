@@ -15,8 +15,8 @@ const needStudent = () => { if (!me) { toast('Pick your name first.'); return tr
 /* ---- excuse ---- */
 export function openExcuse(code, date) {
   if (needStudent()) return;
-  const list = excusable(me);
-  if (!list.length) { toast('You have no absences to excuse.'); return; }
+  const list = excusable(me).filter(a => a.date === todayStr());   // the home button is for today's absences; older ones are on the Excuses page
+  if (!list.length) { toast('No absences today to excuse. Older ones are on the Excuses page.'); return; }
   openModal(`${modalHead('Request excuse')}
       <form data-form="excuse" class="stack">
         <select name="ab" aria-label="Absence" required>${list.map(a => `<option value="${esc(a.code)}|${a.date}"${a.code === code && a.date === date ? ' selected' : ''}>${esc(fmtDate(a.date))} - ${esc(a.code)}</option>`).join('')}</select>
@@ -127,7 +127,7 @@ export async function openScan() {
         }
         for (const raw of vals) {
           const m = /[?&]code=(\d{4})/.exec(raw) || /^(\d{4})$/.exec(raw);   // a check-in link or a bare code
-          if (m) { closeModal(); showCheckInResult(doCheckIn(m[1]), m[1]); return; }
+          if (m) { closeModal(); showCheckInResult(await doCheckIn(m[1]), m[1]); return; }
         }
       } catch { /* keep trying */ }
       setTimeout(loop, 250);

@@ -63,7 +63,7 @@ Warning (yellow) starts 1 absence below the limit; Critical / FDA risk (red) is 
 
 ## Accounts
 
-Everyone signs in with a school email: `lastname.xxxxxx@baliuag.sti.edu.ph`, where `xxxxxx` is the last 6 digits of the ID (instructors use the same pattern). The accounts live in `accounts.json` (`email`, `role` as `student` or `instructor`, `id`, `name`). A student added in the Class tab can sign in with the same pattern right away. There is no password yet. A student sees the student side. An instructor only sees their own subjects, matched by the instructor name on each subject.
+Everyone logs in with a school email: `lastname.xxxxxx@baliuag.sti.edu.ph`, where `xxxxxx` is the last 6 digits of the ID (instructors use the same pattern). The password starts as the same 6 digits. It is stored as plain text, which is fine for a demo and not for production. The accounts live in `accounts.json` (`email`, `password`, `role` as `student` or `instructor`, `id`, `name`). A student added in the Class tab can log in with the same pattern right away. A student sees the student side. An instructor only sees their own subjects, matched by the instructor name on each subject.
 
 ## Folder structure
 

@@ -1,22 +1,23 @@
 /* App state.
-   S    - the shared class data (students, subjects, records, sessions, excuses, settings); saved to
-          localStorage and, when served by server.py, synced live to every device.
+   S    - the shared class data (students, subjects, records, sessions, excuses, settings). It lives on the server
+          and arrives over the websocket after login; the browser keeps no copy of it.
    me   - the student using this device (remembered per device).
    role - 'student' or 'instructor' view (per tab, falls back to the last one used).
    ui   - view state that is never saved (current tab, filters, sheet date, ...).
    Other modules read these as live bindings and change them only through the setters below. */
 import { todayStr, lsGet, lsSet } from './utils.js';
-import { seed } from './seed.js';
-import { toast } from './ui.js';
 import { syncPush } from './sync.js';
 import { clearStatsCache } from './attendance.js';
+import { getToken } from './accounts.js';
 
-export const KEY = 'attendxpress.v1';
+const OLD_KEY = 'attendxpress.v1';   // the old local copy of the data; removed on start
 
 export let S = null;
 export let me = lsGet('localStorage', 'attendxpress.me');
 export let role = lsGet('sessionStorage', 'axp.role') || lsGet('localStorage', 'attendxpress.role') || 'student';
-export let account = lsGet('localStorage', 'attendxpress.account');   // email of whoever is signed in on this device
+export let account = null;   // email of whoever is logged in on this device (from the server)
+export let booting = !!getToken();   // a login token is saved: wait for the server to say who it is
+export let synced = false;   // the class data has arrived from the server
 export let teacher = lsGet('localStorage', 'attendxpress.teacher');   // the instructor using this device (each teacher keeps their own subjects)
 export let pendingCode = null;   // 4-digit code from a scanned QR link, used once a student is picked
 
@@ -31,7 +32,9 @@ export function resetUiDates() { ui.date = ui.repDate = todayStr(); ui.histMonth
 
 export function setState(next) { S = next; clearStatsCache(); }
 export function setRole(r) { role = r; }
-export function setAccount(email) { account = email; lsSet('localStorage', 'attendxpress.account', email || ''); }
+export function setAccount(email) { account = email; }
+export function setBooting(v) { booting = v; }
+export function setSynced(v) { synced = v; }
 export function setTeacher(name) { teacher = name; lsSet('localStorage', 'attendxpress.teacher', name || ''); }
 export function setMe(id) { me = id; lsSet('localStorage', 'attendxpress.me', id || ''); }
 export function setPendingCode(c) { pendingCode = c; }
@@ -41,39 +44,20 @@ export function takePendingCode() { const c = pendingCode; pendingCode = null; r
 export const phoneQuery = window.matchMedia ? window.matchMedia('(max-width: 559px)') : { matches: false };
 export const isSimple = () => role === 'student' && !!me && phoneQuery.matches && lsGet('localStorage', 'attendxpress.simple') !== '0';
 
-/* ---- load / save ---- */
-export function initState() { S = load(); }
-
-function load() {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const d = JSON.parse(raw);
-      // IT2503 marks the very first demo data set, which is replaced by the seed
-      if (d && d.v === 1 && d.students && d.subjects && d.records && !d.subjects.some(s => s.code === 'IT2503')) {
-        d.sessions = d.sessions || [];
-        d.excuses = d.excuses || [];
-        if (migrate(d)) storeLocal(d);
-        return d;
-      }
-    }
-  } catch { /* fall through to seed */ }
-  const d = seed();
-  d.sched = 3; d.roster = 3;
-  try { const old = JSON.parse(localStorage.getItem(KEY) || '{}'); if (old.settings && old.settings.dark) d.settings.dark = true; } catch { /* ignore */ }
-  storeLocal(d);
-  return d;
+/* ---- start / save ---- */
+export function emptyState() {
+  return { v: 1, settings: { dark: lsGet('localStorage', 'attendxpress.dark') === '1' }, students: [], subjects: [], records: {}, sessions: [], excuses: [], sched: 3, roster: 3 };
 }
 
-export function storeLocal(d = S) {
-  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* ignore */ }
+export function initState() {
+  try { localStorage.removeItem(OLD_KEY); } catch { /* ignore */ }
+  S = emptyState();
 }
 
-let saveWarned = false;
+/** Sends this device's changes to the server (dark mode stays on this device). */
 export function save() {
   clearStatsCache();
-  try { localStorage.setItem(KEY, JSON.stringify(S)); }
-  catch { if (!saveWarned) { saveWarned = true; toast('Could not save. Your browser may be blocking storage.', 'err'); } }
+  lsSet('localStorage', 'attendxpress.dark', S.settings.dark ? '1' : '');
   syncPush();
 }
 

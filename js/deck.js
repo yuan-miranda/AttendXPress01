@@ -1,9 +1,8 @@
 /* Stacked subject cards in the simple view. One card per subject; the top card starts on the
-   class happening now. Swipe or tap the sides to flip, tap the current class to check in.
+   class happening now. Swipe or tap to flip.
    Auto-advances every 30 s unless the student touched it recently. */
 import { $, $$ } from './utils.js';
 import { S } from './state.js';
-import { openCheckin } from './modals/checkin.js';
 
 const PAUSE_MS = 30000;
 // x px, y px, rotate deg, scale for: top card, 2nd, 3rd, and the last card peeking from behind
@@ -65,8 +64,6 @@ export function initDeck() {
   document.addEventListener('click', e => {
     const d = e.target.closest && e.target.closest('#deck'); if (!d || e.target.closest('.deck-reset')) return;
     if (swiped) { swiped = false; return; }   // the click that ends a swipe
-    const top = $('#deck .deck-card.top'), btn = $('.checkin');
-    if (top && top.contains(e.target) && top.classList.contains('current') && btn && !btn.disabled) { pause(); openCheckin(); }
-    else next();
+    next();   // a tap flips to the next card; checking in is the big button's job
   });
 }

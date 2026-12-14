@@ -299,6 +299,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* room between "Closes in" and the buttons */
+.session .code + div {
+  margin-bottom: 12px !important;
+}
+
+.session .row-flex {
+  margin-top: 8px !important;
+}
+
 /* ---- Filters ---- */
 .filters {
   display: grid;
@@ -475,4 +484,16 @@
     display: flex;
     flex-direction: column;
   }
+}
+
+/* ---- Admin page ---- */
+.admin-row { flex-wrap: wrap; }
+.list-row.admin-row > div.admin-info { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.admin-name { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.list-row.admin-row > div.admin-actions.admin-actions { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; width: auto; flex: none; }
+.admin-actions .btn { width: auto; flex: none; min-width: 0; white-space: nowrap; height: 34px; padding: 0 14px; }
+.card-title select { width: auto; min-width: 150px; }
+@media (max-width: 599px) {
+  .list-row.admin-row > div.admin-actions.admin-actions { width: 100%; }
+  .admin-actions .btn { flex: 1; }
 }

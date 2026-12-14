@@ -8,9 +8,10 @@ const SLIP_URL = 'https://sti-admission.vercel.app/';
 /** The big button: Excuse, Admission slip, or Check in (greyed out with a done label when there is nothing to do). */
 export function checkinButton(day) {
   const { act, done, requested, excuse, lateCode, doneLabel } = day;
+  if (day.closed && !lateCode) return `<button class="checkin done" data-act="openCheckin" disabled aria-disabled="true"><span class="checkin-tx"><strong>Check in</strong></span></button>`;   // excuse declined: greyed out like "no class yet"
   if (excuse) {
     return `<button class="checkin excuse${excuse.sent ? ' done' : ''}" data-act="openExcuse" data-code="${esc(excuse.code)}" data-date="${excuse.date}"${excuse.sent ? ' disabled aria-disabled="true"' : ''}>`
-      + `<span class="checkin-tx"><strong>${excuse.sent ? 'Excuse sent' : 'Excuse'}</strong></span></button>`;
+      + `<span class="checkin-tx"><strong>${excuse.sent ? esc(excuse.label || 'Excuse sent') : 'Excuse'}</strong></span></button>`;
   }
   if (lateCode) {
     return `<a class="checkin slip" href="${SLIP_URL}" target="_blank" rel="noopener"><span class="checkin-tx"><strong>Admission slip</strong></span></a>`;

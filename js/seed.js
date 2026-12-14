@@ -42,6 +42,7 @@ export function seed() {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const settings = { dark: false };
   const students = SEED_STUDENTS.slice(0, 3).map((name, i) => ({ id: `02000${String(214000 + i * 37).padStart(6, '0')}`, name }));
+  students.push({ id: '02000339829', name: 'Miranda, Yuan Ezekiel A.' });
   const subjects = SEED_SUBJECTS.map((s, i) => Object.assign({}, s, { color: COLORS[i % COLORS.length] }));
   const rnd = mulberry32(2026);
   const prop = students.map((_, i) => [4, 13, 22].includes(i) ? 0.22 : [1, 8, 17, 26].includes(i) ? 0.12 : 0.03);

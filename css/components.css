@@ -305,9 +305,11 @@ label.field {
 }
 
 input[type=text],
+input[type=password],
 input[type=search],
 input[type=date],
 input[type=time],
+input[type=datetime-local],
 input[type=number],
 select,
 textarea {
@@ -933,4 +935,16 @@ th.sortable[aria-sort="descending"]::after {
   .toasts {
     bottom: 20px;
   }
+}
+
+/* The browser's own show-password button stays on screen even when the field is not focused; hide it. */
+input[type=password]::-ms-reveal,
+input[type=password]::-ms-clear {
+  display: none;
+}
+
+.logged-in {
+  margin: 0;
+  font-size: .85rem;
+  overflow-wrap: anywhere;
 }

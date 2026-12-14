@@ -1,32 +1,33 @@
-/* Login accounts, read from accounts.json: { email, role: 'student' | 'instructor', id, name }.
-   An email is  lastname.xxxxxx@baliuag.sti.edu.ph  where xxxxxx is the last 6 digits of the ID (instructors too).
-   Students added in the Class tab can sign in right away with the same pattern. */
-import { S } from './state.js';
+/* Login, as seen from the browser. The server holds the accounts and the (hashed) passwords and checks every
+   login; the browser only keeps a login token and the signed-in person's name, role and id. */
+import { lsGet, lsSet } from './utils.js';
 
-async function readAccounts() {
+const TOKEN_KEY = 'attendxpress.token';
+export let DOMAIN = 'baliuag.sti.edu.ph';
+export const setDomain = d => { if (d) DOMAIN = d; };
+
+export const getToken = () => lsGet('localStorage', TOKEN_KEY) || '';
+export const setToken = t => lsSet('localStorage', TOKEN_KEY, t || '');
+
+/** The signed-in person from the server: { email, role, id, name, mustChange }, or null. */
+export let acct = null;
+export const setAcct = a => { acct = a; };
+
+async function api(path, body, token) {
   try {
-    const r = await fetch('accounts.json', { cache: 'no-cache' });
-    return r.ok ? await r.json() : {};
-  } catch { return {}; }
+    const r = await fetch(path, {
+      method: body ? 'POST' : 'GET', cache: 'no-store',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}),
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const j = await r.json().catch(() => ({}));
+    return Object.assign({ ok: r.ok, status: r.status }, j);
+  } catch { return { ok: false, status: 0, error: 'Cannot reach the server. Check your connection.' }; }
 }
 
-const data = await readAccounts();
-export const DOMAIN = data.domain || 'baliuag.sti.edu.ph';
-const list = Array.isArray(data.accounts) ? data.accounts : [];
-
-const lastName = name => {
-  const n = String(name || '').includes(',') ? name.split(',')[0] : String(name || '').trim().split(/\s+/).pop();
-  return n.toLowerCase().replace(/[^a-z]/g, '');
-};
-
-export const emailFor = (name, id) => `${lastName(name)}.${String(id).replace(/\D/g, '').slice(-6)}@${DOMAIN}`;
-
-/** The account for an email, or null. Matching ignores case and spaces. */
-export function findAccount(email) {
-  const e = String(email || '').trim().toLowerCase();
-  if (!e) return null;
-  const hit = list.find(a => a.email.toLowerCase() === e);
-  if (hit) return hit;
-  const st = S.students.find(s => emailFor(s.name, s.id) === e);   // students added in the Class tab
-  return st ? { email: e, role: 'student', id: st.id, name: st.name } : null;
-}
+export const apiLogin = (email, password) => api('/api/login', { email, password });
+export const apiMe = () => api('/api/me', null, getToken());
+export const apiPassword = newPassword => api('/api/password', { newPassword }, getToken());
+export const apiAdminUsers = () => api('/api/admin/users', null, getToken());
+export const apiAdmin = (action, email) => api('/api/admin/' + action, { email }, getToken());
+export const apiLogout = () => api('/api/logout', {}, getToken());

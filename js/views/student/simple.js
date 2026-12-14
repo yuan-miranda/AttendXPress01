@@ -3,7 +3,7 @@ import { esc, fmtTime, toMin, plural, DOW } from '../../utils.js';
 import { ic } from '../../icons.js';
 import { S, me } from '../../state.js';
 import { schedGroups } from '../../schedule.js';
-import { student, stats, unseenDecisions, worstLevel, markOf } from '../../attendance.js';
+import { student, stats, worstLevel, markOf } from '../../attendance.js';
 import { studentDay } from '../../checkin.js';
 import { seedDeck } from '../../deck.js';
 import { checkinButton, classRow } from './shared.js';
@@ -11,17 +11,9 @@ import { checkinButton, classRow } from './shared.js';
 /** Headline and subtext under the deck, most important state first. */
 function headline(day) {
   const { today, act, todays, ciList, requested, notYet, done, excuse, lateCode } = day;
-  const dec = unseenDecisions().filter(x => x.date === today).sort((p, q) => q.createdAt - p.createdAt)[0];
-  if (dec) {
-    const checkin = dec.kind === 'checkin';
-    return {
-      head: (checkin ? 'Check-in ' : 'Excuse ') + dec.status,
-      sub: dec.status === 'approved' ? `${dec.subject} - marked ${checkin ? 'Present' : 'Excused'}.` : `${dec.subject} - ask your instructor.`
-    };
-  }
   if (requested) return { head: 'Request sent', sub: 'Waiting for your instructor to check you in.' };
   if (excuse) return excuse.sent
-    ? { head: 'Excuse sent', sub: 'Waiting for your instructor.' }
+    ? (excuse.label === 'Excuse declined' ? { head: 'Excuse declined', sub: 'Your instructor declined it. Talk to your instructor.' } : { head: 'Excuse sent', sub: 'Waiting for your instructor.' })
     : { head: `You're absent for ${excuse.code}`, sub: 'You can send an excuse to your instructor.' };
   if (lateCode) return { head: `You're late for ${lateCode}`, sub: 'Get an admission slip to enter class.' };
   if (done && !notYet && (act.length || ciList.length)) return { head: "You're checked in", sub: 'Nothing else to do. Enjoy your class.' };

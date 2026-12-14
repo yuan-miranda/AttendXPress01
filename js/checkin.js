@@ -5,6 +5,7 @@ import { nowMs, nowDate } from './time.js';
 import { todayStr, toMin, nowMinutes, parse } from './utils.js';
 import { entriesOn, slotsOf } from './schedule.js';
 import { STATUS, key, activeSessions, subject } from './attendance.js';
+import { sendCheckIn } from './sync.js';
 
 /**
  * Everything the student home screens need to know about today, for one student.
@@ -36,35 +37,22 @@ export function studentDay(st, now = nowDate()) {
   // Excuse / admission slip only apply to classes that have already started and have no open session.
   const started = new Set(todays.filter(e => toMin(e.start) <= nowMin).map(e => e.code));
   const absent = act.length ? [] : S.subjects.map(x => x.code).filter(c => started.has(c) && status(c) === 'A');
-  const unsent = absent.find(c => !S.excuses.some(x => x.sid === st.id && x.subject === c && x.date === today && x.status !== 'declined'));
-  const excuse = !absent.length ? null : unsent ? { code: unsent, date: today, sent: false } : { code: absent[0], date: today, sent: true };
+  const unsent = absent.find(c => !S.excuses.some(x => x.sid === st.id && x.subject === c && x.date === today && (x.kind !== 'checkin' || x.status !== 'declined')));   // any excuse request uses the absence up, declined too
+  const sentList = S.excuses.filter(x => x.sid === st.id && x.date === today && x.kind !== 'checkin' && absent.includes(x.subject));
+  const sentLabel = sentList.some(x => x.status === 'pending') ? 'Excuse sent' : 'Excuse declined';   // all done: say how it went
+  const closed = !!absent.length && !unsent && !sentList.some(x => x.status === 'pending');   // every excuse was decided: nothing left to do
+  const excuse = !absent.length || closed ? null : unsent ? { code: unsent, date: today, sent: false } : { code: absent[0], date: today, sent: true, label: sentLabel };
   const lateCode = !excuse && !act.length ? ciList.find(c => started.has(c) && status(c) === 'L') : undefined;
 
   const marks = S.subjects.map(x => mark(x.code)).filter(v => v && v.s && v.s !== 'A' && !v.auto).map(v => v.s);
   const doneLabel = allIn || (done && !requested && marks.length) ? (marks.length && marks.every(v => v === 'E') ? 'Excused' : 'Checked in') : '';
 
-  return { st, now, today, nowMin, todays, act, ciList, requested, notYet, allIn, done, excuse, lateCode, doneLabel };
+  return { st, now, today, nowMin, todays, act, ciList, requested, notYet, allIn, done, excuse, closed, lateCode, doneLabel };
 }
 
-/** Late = cfg.lateMin or more minutes after the class started (after the session opened, if the class has no slot). */
-function isLate(sess) {
-  const sb = subject(sess.subject), wd = parse(sess.date).getDay(), nowMin = nowMinutes();
-  const starts = sb ? slotsOf(sb).filter(x => x.d === wd && toMin(x.start) <= nowMin).map(x => toMin(x.start)).sort((a, b) => b - a) : [];
-  return starts.length ? nowMin - starts[0] >= cfg.lateMin : (nowMs() - sess.startedAt) / 60000 > cfg.lateMin;
-}
-
-/** Checks the current student in with a 4-digit session code. */
-export function doCheckIn(raw) {
+/** Checks the current student in with a 4-digit session code. The server checks the code and records the mark. */
+export async function doCheckIn(raw) {
   const code = String(raw || '').replace(/\D/g, '');
   if (code.length !== 4) return { ok: false, msg: 'Please enter all 4 digits.' };
-  const sess = activeSessions().find(s => s.code === code);
-  if (!sess) return { ok: false, msg: 'That code is not valid or has already closed. Ask your instructor.' };
-  const k = key(sess.subject, sess.date);
-  const rec = S.records[k] || (S.records[k] = {});
-  const prev = rec[me];
-  if (prev && prev.s && prev.s !== 'A' && !prev.auto) return { ok: false, msg: `You are already marked ${STATUS[prev.s].label} for ${sess.subject}.` };
-  const s = isLate(sess) ? 'L' : 'P';
-  rec[me] = { s, n: `Self check-in ${nowDate().toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })}` };
-  save();
-  return { ok: true, s, sess };
+  return sendCheckIn(code);
 }

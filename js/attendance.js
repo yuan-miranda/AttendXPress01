@@ -38,7 +38,8 @@ export const unseenDecisions = () => S.excuses.filter(x => x.sid === me && x.sta
 
 /** Absences of a student that do not already have an open or approved excuse, newest first. */
 export function excusable(sid) {
-  const taken = new Set(S.excuses.filter(x => x.sid === sid && x.status !== 'declined').map(x => `${x.subject}|${x.date}`));
+  // An absence can be excused once: pending, approved and declined requests all use it up. (A declined check-in request does not.)
+  const taken = new Set(S.excuses.filter(x => x.sid === sid && (x.kind !== 'checkin' || x.status !== 'declined')).map(x => `${x.subject}|${x.date}`));
   const list = [];
   for (const k in S.records) {
     const { date, code } = splitKey(k); const m = S.records[k][sid];

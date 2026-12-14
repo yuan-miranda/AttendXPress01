@@ -2,15 +2,9 @@
 import { esc, fmtDate, givenName, plural } from '../../utils.js';
 import { ic } from '../../icons.js';
 import { S, me, phoneQuery } from '../../state.js';
-import { student, stats, levelOf, remainingText, unseenDecisions, markOf } from '../../attendance.js';
+import { student, stats, levelOf, remainingText, markOf } from '../../attendance.js';
 import { studentDay } from '../../checkin.js';
 import { checkinButton, classRow, nextClassText } from './shared.js';
-
-function decisionNotice(x) {
-  const ok = x.status === 'approved', kind = x.kind === 'checkin' ? 'Check-in request' : 'Excuse request';
-  const result = ok ? (x.kind === 'checkin' ? '. You are marked Present.' : '. You are marked Excused.') : '. Your instructor declined it.';
-  return `<div class="notice ${ok ? 'info' : 'crit'}" data-act="nav" data-view="excuses" style="cursor:pointer">${ic(ok ? 'check' : 'alert')}<div><strong>${kind} ${x.status}</strong><br>${esc(x.subject)} - ${esc(fmtDate(x.date))}${result}</div></div>`;
-}
 
 function absenceNotice({ s, st }) {
   const l = levelOf(st.A);
@@ -27,7 +21,6 @@ export function viewHome() {
         <div><h1>Hi, ${esc(givenName(st.name))}!</h1>
         <p>${esc(fmtDate(today, true))}</p></div>
       </div>
-      ${unseenDecisions().map(decisionNotice).join('')}
       ${alerts.map(absenceNotice).join('')}
       <div class="stats">
         <div class="stat"><span class="num">${overall.pct}%</span><span class="cap">Attendance</span></div>

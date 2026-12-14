@@ -440,10 +440,16 @@ html.simple .side-toggle {
   color: inherit;
 }
 
-/* ---- Login screen: no sidebar or header, just the card ---- */
+/* ---- Login screen: no sidebar, and the header shows only the logo and name ---- */
 html.login #nav,
-html.login .topbar {
+html.login .side-toggle,
+html.login .topbar .clock,
+html.login #btnSettings {
   display: none;
+}
+
+html.login .topbar {
+  justify-content: center;
 }
 
 html.login .app {
@@ -467,4 +473,41 @@ html.login .login-page {
   margin: 0;
   color: var(--red, #c0392b);
   font-size: .85rem;
+}
+
+.pw-wrap {
+  position: relative;
+  display: block;
+}
+
+.pw-wrap input {
+  width: 100%;
+  padding-right: 44px;
+}
+
+.pw-eye {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color .15s, color .15s;
+}
+
+.pw-eye .ic {
+  width: 20px;
+  height: 20px;
+}
+
+.pw-eye:hover {
+  background: var(--blue-soft);
+  color: var(--blue);
 }
