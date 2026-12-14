@@ -47,7 +47,7 @@ Use the **Student / Instructor** switch at the top (demo only, there is no login
 **Student**
 - First time: pick your name. This device remembers it.
 - On a phone you get the simple view: one big button, a deck of subject cards (swipe or tap the sides), and one line that says what to do.
-  - **Check in** opens when a class has started. With a QR session open you type the 6-digit code or scan the QR; without one you can send a check-in request.
+  - **Check in** opens when a class has started. With a QR session open you type the 4-digit code or scan the QR; without one you can send a check-in request.
   - **Excuse** replaces it when you are marked Absent in a class that has started. **Admission slip** replaces it when you are marked Late.
   - It turns grey (Checked in / Excused / Request sent) when there is nothing left to do, and before the first class of the day.
 - Full view (also on computers): Home, Subjects (attendance % and absences left per subject), Attendance (calendar and history), Excuses.
@@ -60,6 +60,10 @@ Use the **Student / Instructor** switch at the top (demo only, there is no login
 - Class: subjects with any number of day + time slots, and the student list.
 
 Warning (yellow) starts 1 absence below the limit; Critical / FDA risk (red) is at the limit (3 by default). Class settings live in `config.json` (term name, absence limit, late minutes, QR timer, grading period weeks, term start dates). Edit it and refresh. The Settings button (sliders icon) only has dark mode, view/student switching and demo reset.
+
+## Accounts
+
+Everyone signs in with a school email: `lastname.xxxxxx@baliuag.sti.edu.ph`, where `xxxxxx` is the last 6 digits of the ID (instructors use the same pattern). The accounts live in `accounts.json` (`email`, `role` as `student` or `instructor`, `id`, `name`). A student added in the Class tab can sign in with the same pattern right away. There is no password yet. A student sees the student side. An instructor only sees their own subjects, matched by the instructor name on each subject.
 
 ## Folder structure
 
@@ -81,6 +85,8 @@ js/
   state.js            the data (S), this device's student (me), role, ui state, load/save, migrations
   config.js           loads config.json (with defaults)
   font.js             font choice (Settings > Font), fonts declared in css/fonts.css
+  time.js             the app clock: real time, or the "Pretend it is" test time from Settings
+  auto.js             automatic Late (15 min after the subject starts) and Absent (after it ends) marks
   seed.js             sample data for a fresh start / "Reset demo data"
   sync.js             live sync with server.py (diff + patch), and between tabs
   attendance.js       records, counts, absence levels, requests, setMark

@@ -18,10 +18,10 @@ function summary(cnt, total, riskN) {
 }
 
 function row(s, m, abs) {
-  const buttons = ['P', 'L', 'A', 'E'].map(k => `<button class="${STATUS[k].cls}" tabindex="-1" data-act="mark" data-sid="${esc(s.id)}" data-st="${k}" aria-pressed="${m.s === k}" aria-label="${STATUS[k].label}">`
+  const buttons = ['P', 'L', 'A', 'E'].map(k => `<button class="${STATUS[k].cls}${m.auto && k === 'L' ? ' auto' : ''}" tabindex="-1" data-act="mark" data-sid="${esc(s.id)}" data-st="${k}" aria-pressed="${m.s === k}" aria-label="${STATUS[k].label}">`
     + `<span class="full">${STATUS[k].label}</span><span class="short">${k}</span></button>`).join('');
   return `<div class="roster-row" tabindex="0" data-sid="${esc(s.id)}">
-        <div class="who"><div class="nm">${esc(s.name)}</div><div class="sid"><span>${esc(s.id)}</span><span class="abs-${levelOf(abs)}">${plural(abs, 'absence')}</span></div></div>
+        <div class="who"><div class="nm">${esc(s.name)}</div><div class="sid"><span>${esc(s.id)}</span><span class="abs-${levelOf(abs)}">${plural(abs, 'absence')}</span>${m.auto ? '<span class="auto-tag">auto</span>' : ''}</div></div>
         <div class="controls"><div class="seg" role="group" aria-label="Status for ${esc(s.name)}">
           ${buttons}
         </div><button class="note-btn ${m.n ? 'has' : ''}" tabindex="-1" data-act="note" data-sid="${esc(s.id)}" aria-label="Notes for ${esc(s.name)}" title="${esc(m.n || 'Add a note')}">${ic('note')}</button></div>

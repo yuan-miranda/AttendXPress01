@@ -3,6 +3,7 @@
   "maxAbs": 3,
   "lateMin": 15,
   "sessionMin": 10,
+  "autoQrMin": 15,
   "periodWeeks": 4,
   "termStart": "2026-11-02",
   "sem2Start": "2027-03-22"

@@ -186,6 +186,11 @@
   color: #fff;
 }
 
+.seg button.l.auto[aria-pressed="true"] {
+  background: linear-gradient(135deg, var(--l-s) 50%, var(--a-s) 50%);   /* automatic Late: turns Absent when the subject ends */
+  border-color: var(--a-s);
+}
+
 .seg button.a[aria-pressed="true"] {
   background: var(--a-s);
   border-color: var(--a-s);
@@ -220,6 +225,11 @@
   font-size: .72rem;
   padding: 0 8px;
   height: 22px;
+}
+
+.who .sid .auto-tag {
+  color: var(--muted);
+  font-style: italic;
 }
 
 .roster.locked .seg,

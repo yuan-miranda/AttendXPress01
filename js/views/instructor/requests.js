@@ -1,7 +1,7 @@
 /* Instructor requests: pending excuse and check-in requests, plus the 20 latest decisions. */
 import { esc, fmtDate } from '../../utils.js';
-import { S } from '../../state.js';
-import { student } from '../../attendance.js';
+
+import { student, myExcuses } from '../../attendance.js';
 
 function requestRow(x, actions) {
   const st = student(x.sid), checkin = x.kind === 'checkin';
@@ -15,8 +15,8 @@ const decideButtons = x => `<div class="row-flex actions"><button class="btn sma
 const decisionBadge = x => `<span class="badge ${x.status === 'approved' ? 'p' : 'a'}">${x.status === 'approved' ? 'Approved' : 'Declined'}</span>`;
 
 export function viewRequests() {
-  const pending = S.excuses.filter(x => x.status === 'pending').sort((a, b) => a.createdAt - b.createdAt);
-  const decided = S.excuses.filter(x => x.status !== 'pending').sort((a, b) => b.createdAt - a.createdAt).slice(0, 20);
+  const pending = myExcuses().filter(x => x.status === 'pending').sort((a, b) => a.createdAt - b.createdAt);
+  const decided = myExcuses().filter(x => x.status !== 'pending').sort((a, b) => b.createdAt - a.createdAt).slice(0, 20);
   return `<section class="page"><div class="page-head"><div><h1>Requests</h1><p>Check-in requests mark the student Present when approved. Excuse requests mark them Excused.</p></div></div>
       <div class="card flush"><div class="card-title"><h2>Waiting for you (${pending.length})</h2></div>
         ${pending.length ? pending.map(x => requestRow(x, decideButtons(x))).join('') : '<div class="empty"><p>No pending requests.</p></div>'}</div>

@@ -1,14 +1,17 @@
 /* Navigation and view routing. render() rebuilds the nav and the current screen from state. */
-import { $, $$ } from './utils.js';
+import { $ } from './utils.js';
 import { ic } from './icons.js';
-import { S, me, role, ui, save, setMe, isSimple } from './state.js';
+import { S, me, role, teacher, account, ui, save, setMe, setRole, setTeacher, setAccount, isSimple, resetUiDates } from './state.js';
 import { cfg } from './config.js';
 import { applyFont } from './font.js';
-import { student, subject, pendingCount, unseenDecisions, clearStatsCache } from './attendance.js';
+import { autoMark } from './auto.js';
+import { getTimeOffset, setTimeOffset } from './time.js';
+import { student, subject, mine, pendingCount, unseenDecisions, clearStatsCache } from './attendance.js';
 import { addNoticeClose } from './ui.js';
 import { tickClock } from './clock.js';
 import { deckLayout } from './deck.js';
-import { viewPick } from './views/student/pick.js';
+import { viewLogin } from './views/login.js';
+import { findAccount } from './accounts.js';
 import { viewSimple } from './views/student/simple.js';
 import { viewHome } from './views/student/home.js';
 import { viewSubjects } from './views/student/subjects.js';
@@ -43,10 +46,21 @@ let lastViewKey = null, hadSession = false;
 
 export function render() {
   clearStatsCache();
+  const off = S.settings.timeOffset || 0;
+  if (off !== getTimeOffset()) { setTimeOffset(off); resetUiDates(); }
+  autoMark();
   document.documentElement.dataset.theme = S.settings.dark ? 'dark' : 'light';
   applyFont();
   $('#termLabel').textContent = cfg.term;
-  $$('.role-switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.role === role)));
+  // The signed-in account decides the role: students see the student side, instructors their own subjects.
+  const acc = account ? findAccount(account) : null;
+  if (account && !acc) setAccount(null);   // the account no longer exists
+  document.documentElement.classList.toggle('login', !acc);
+  if (acc) {
+    if (role !== acc.role) setRole(acc.role);
+    if (acc.role === 'student' && me !== acc.id) setMe(acc.id);
+    if (acc.role === 'instructor' && teacher !== acc.name) setTeacher(acc.name);
+  } else if (me || teacher) { setMe(null); setTeacher(null); }
   if (me && !student(me)) setMe(null);   // student was removed
   if (role === 'student' && me && ui.view === 'excuses') {   // opening Excuses marks decisions as seen
     const unseen = unseenDecisions();
@@ -55,17 +69,17 @@ export function render() {
 
   const items = NAV[role];
   if (!ui.view || !items.some(i => i[0] === ui.view)) ui.view = items[0][0];
-  if (!ui.subj || !subject(ui.subj)) ui.subj = S.subjects[0] ? S.subjects[0].code : null;
+  if (!ui.subj || !subject(ui.subj)) ui.subj = mine()[0] ? mine()[0].code : null;
   if (!ui.histSubj || (ui.histSubj !== 'all' && !subject(ui.histSubj))) ui.histSubj = 'all';
   if (ui.repSubj !== 'all' && !subject(ui.repSubj)) ui.repSubj = 'all';
   $('#nav').innerHTML = navHtml(items);
 
   const simple = isSimple();
-  const html = role === 'student' && !me && S.students.length ? viewPick() : simple ? viewSimple() : VIEWS[role][ui.view]();
+  const html = !acc ? viewLogin() : simple ? viewSimple() : VIEWS[role][ui.view]();
   document.documentElement.classList.toggle('simple', simple);
 
   // Re-rendering the same screen keeps the scroll position and skips the entrance animation.
-  const vk = role + '|' + (simple ? 'simple' : ui.view) + '|' + me, same = vk === lastViewKey, sy = window.scrollY;
+  const vk = role + '|' + (simple ? 'simple' : ui.view) + '|' + me + '|' + teacher, same = vk === lastViewKey, sy = window.scrollY;
   lastViewKey = vk;
   $('#main').classList.toggle('no-anim', same);
   $('#main').innerHTML = html;

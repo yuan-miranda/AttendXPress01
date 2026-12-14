@@ -3,6 +3,7 @@ import { esc, toMin, minToTime, DOW } from '../utils.js';
 import { ic } from '../icons.js';
 import { slotsOf } from '../schedule.js';
 import { openModal, modalHead } from '../ui.js';
+import { teacher } from '../state.js';
 
 const WEEK = [1, 2, 3, 4, 5, 6, 0];   // Mon..Sun
 
@@ -30,7 +31,7 @@ export function readSlots(form) {
 
 export function subjectForm(s) {
   const edit = !!s;
-  s = s || { code: '', name: '', instructor: '', room: '', slots: [{ d: 1, start: '08:00', end: '10:00' }] };
+  s = s || { code: '', name: '', instructor: teacher || '', room: '', slots: [{ d: 1, start: '08:00', end: '10:00' }] };
   const rows = slotsOf(s).slice().sort((a, b) => a.d - b.d || a.start.localeCompare(b.start)).map(slotRow).join('');
   openModal(`${modalHead(edit ? 'Edit subject' : 'Add subject')}
       <form data-form="subject" class="stack"><input type="hidden" name="orig" value="${esc(edit ? s.code : '')}">

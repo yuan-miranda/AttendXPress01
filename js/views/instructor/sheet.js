@@ -3,9 +3,9 @@
    saved sheet for today). The roster itself is drawn by renderRoster() so marking stays fast. */
 import { esc, parse, todayStr, fmtDate, fmtTime, minToTime, toMin, nowMinutes, DOW } from '../../utils.js';
 import { ic } from '../../icons.js';
-import { S, ui } from '../../state.js';
+import { ui } from '../../state.js';
 import { slotsOf, hasDay, schedText } from '../../schedule.js';
-import { key, subject, sessionFor } from '../../attendance.js';
+import { mine, subject, sessionFor } from '../../attendance.js';
 import { qrSvg, checkinUrl } from '../../qr.js';
 
 /** Why attendance for code on date cannot be taken yet (no class that day, future date, class not started), or null. */
@@ -23,7 +23,7 @@ function sessionPanel(sess) {
   return `<div class="card session no-print">
       <div class="qr">${qrSvg(/^https?:$/.test(location.protocol) ? checkinUrl(sess.code) : sess.code)}</div>
       <div class="stack">
-        <div class="code" aria-label="Class code">${sess.code.slice(0, 3)} ${sess.code.slice(3)}</div>
+        <div class="code" aria-label="Class code">${sess.code.slice(0, 2)} ${sess.code.slice(2)}</div>
         <div>Closes in <span class="countdown" data-expires="${sess.expiresAt}"></span></div>
         <div class="row-flex"><button class="btn small" data-act="extend">+5 min</button><button class="btn small danger" data-act="endSession">Close check-in</button></div>
       </div></div>`;
@@ -34,9 +34,9 @@ const dateField = today => `<label class="field"><span class="lbl">Date</span><i
 const SORTS = [['name', 'Sort: Name'], ['id', 'Sort: ID number'], ['status', 'Sort: Status'], ['risk', 'Sort: Most absences']];
 
 export function viewSheet() {
-  if (!S.subjects.length) return '<section class="page"><div class="card empty"><p>No subjects yet. Add one in the Class tab.</p></div></section>';
+  if (!mine().length) return '<section class="page"><div class="card empty"><p>No subjects yet. Add one in the Class tab.</p></div></section>';
   const today = todayStr();
-  const wd = parse(ui.date).getDay(), meetsToday = S.subjects.filter(x => hasDay(x, wd));
+  const wd = parse(ui.date).getDay(), meetsToday = mine().filter(x => hasDay(x, wd));
   if (!meetsToday.length && !ui.all) {
     return `<section class="page">
       ${pageHead}
@@ -47,10 +47,8 @@ export function viewSheet() {
   const sess = sessionFor(ui.subj, ui.date);
   const isPast = ui.date < today;
   const gate = sheetGate(ui.subj, ui.date);
-  const locked = isPast || !!gate || !!(S.saved && S.saved[key(ui.subj, ui.date)] && !ui.editing);
-  const canEdit = locked && !isPast && !gate;   // saved sheet for today
-  const finishButton = canEdit ? `<button class="btn" data-act="editSheet">${ic('edit')} Edit</button>` : '<button class="btn primary" data-act="finish">Finish &amp; save</button>';
-  const choices = ui.all ? S.subjects : S.subjects.filter(x => x.code === ui.subj || hasDay(x, wd));
+  const locked = isPast || !!gate;
+  const choices = ui.all ? mine() : mine().filter(x => x.code === ui.subj || hasDay(x, wd));
   const notice = gate ? gate : !hasDay(sub, wd) ? `${sub.code} does not usually meet on ${DOW[wd]}. You can still take attendance.` : '';
   return `<section class="page">
       ${pageHead}
@@ -74,6 +72,5 @@ export function viewSheet() {
         <div class="hint no-print">Tip: click a student's row, then press P, L, A or E. Arrow keys move up and down.</div>
         <div class="sumbar" id="sumBar"></div>
         <div class="roster${locked ? ' locked' : ''}" id="roster"></div>
-        <div class="row-flex no-print" id="finishRow" style="margin-top:12px${canEdit || (ui.attDirty && !locked) ? '' : ';display:none'}"><span class="spacer"></span>${finishButton}</div>
       </div></section>`;
 }

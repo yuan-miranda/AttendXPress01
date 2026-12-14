@@ -7,7 +7,7 @@ from urllib.parse import unquote
 PORT = int(os.environ.get('PORT', 3000))
 DIR = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(DIR, 'data.json')
-ROOT_FILES = {'index.html', 'README.md', 'config.json'}
+ROOT_FILES = {'index.html', 'README.md', 'config.json', 'accounts.json'}
 PUBLIC_DIRS = ('js/', 'css/', 'vendor/', 'assets/')   # everything else (data.json, server.py) is never served
 TYPES = {'.png': 'image/png', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.json': 'application/json; charset=utf-8', '.woff2': 'font/woff2'}
 GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'

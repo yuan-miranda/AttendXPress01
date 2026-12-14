@@ -1,9 +1,10 @@
 /* Student modals: check in with a code or QR scan, request a check-in, and request an excuse.
    Phones in the simple view get compact versions of each. */
-import { $, esc, fmtDate, todayStr } from '../utils.js';
+import { $, esc, fmtDate, todayStr, toMin, nowMinutes } from '../utils.js';
 import { ic } from '../icons.js';
-import { S, me, isSimple } from '../state.js';
-import { hasDay, firstStart } from '../schedule.js';
+import { me, isSimple } from '../state.js';
+import { nowDate } from '../time.js';
+import { entriesOn } from '../schedule.js';
 import { activeSessions, excusable } from '../attendance.js';
 import { doCheckIn } from '../checkin.js';
 import { toast, openModal, closeModal, modalHead, onModalClose } from '../ui.js';
@@ -28,10 +29,10 @@ export function openExcuse(code, date) {
 /* ---- check-in request (no session open) ---- */
 export function openCheckinRequest(msg) {
   if (needStudent()) return;
-  const today = todayStr(), wd = new Date().getDay();
-  const subs = S.subjects.filter(x => hasDay(x, wd)).sort((p, q) => firstStart(p).localeCompare(firstStart(q)));
-  if (!subs.length) { toast('No classes today, so there is nothing to check in to.'); return; }
-  const options = subs.map(s => `<option value="${esc(s.code)}">${esc(s.code)} - ${esc(s.name)} (today)</option>`).join('');
+  const today = todayStr(), nowMin = nowMinutes();
+  const subs = entriesOn(nowDate().getDay()).filter(e => toMin(e.start) <= nowMin && nowMin < toMin(e.end));   // only the class happening now
+  if (!subs.length) { toast('No class is happening right now.'); return; }
+  const options = subs.map(s => `<option value="${esc(s.code)}">${esc(s.code)} - ${esc(s.name)}</option>`).join('');
   const intro = text => `<p class="${msg ? '' : 'muted'}" style="${msg ? 'color:var(--a)' : ''}">${esc(msg || text)}</p>`;
   if (isSimple()) {
     openModal(`${modalHead('Request check-in')}
@@ -45,19 +46,22 @@ export function openCheckinRequest(msg) {
   }
   openModal(`${modalHead('Request to check in')}
       <form data-form="checkinReq" class="stack">
-        ${intro('No check-in is open right now. Ask your instructor to let you check in for a class.')}
+        ${intro('No check-in is open right now. Send a request and your instructor can check you in.')}
         <label class="field"><span class="lbl">Class</span><select name="subject" required>${options}</select></label>
         <label class="field"><span class="lbl">Date</span><input type="text" value="${esc(fmtDate(today, true))}" readonly></label>
-        <label class="field"><span class="lbl">Note (optional)</span><input type="text" name="note" maxlength="120" placeholder="Example: I was late, my phone had no signal."></label>
+        <label class="field"><span class="lbl">Note (optional)</span><input type="text" name="note" maxlength="120" placeholder="Example: My phone could not scan the code."></label>
         <div class="actions"><button type="button" class="btn" data-act="closeModal">Cancel</button><button class="btn primary" type="submit">Send request</button></div>
       </form>`);
 }
 
 /* ---- check in with a code ---- */
-const fmtCode = v => { const d = String(v || '').replace(/\D/g, '').slice(0, 6); return d.length > 3 ? d.slice(0, 3) + ' ' + d.slice(3) : d; };
-// grey "000 000" placeholder behind the typed digits
-const ghostFor = v => `<span style="color:transparent">${esc(v)}</span>${'000 000'.slice(v.length)}`;
-const codeInput = v => `<span class="code-inner"><span class="code-ghost" aria-hidden="true">${ghostFor(v)}</span><input type="text" name="code" inputmode="numeric" autocomplete="off" maxlength="7" value="${esc(v)}" required></span>`;
+const fmtCode = v => { const d = String(v || '').replace(/\D/g, '').slice(0, 4); return d.length > 2 ? d.slice(0, 2) + ' ' + d.slice(2) : d; };
+// grey "00 00" placeholder behind the typed digits
+const ghostFor = v => {
+  const d = String(v || '').replace(/\D/g, '');
+  return [0, 1, 2, 3].map(i => (i === 2 ? '<i class="sp"></i>' : '') + `<i class="${i < d.length ? '' : 'e'}${i === d.length ? ' cur' : ''}">${i < d.length ? d[i] : '0'}</i>`).join('');
+};
+const codeInput = v => `<span class="code-inner"><span class="code-ghost" aria-hidden="true">${ghostFor(v)}</span><input type="text" name="code" inputmode="numeric" autocomplete="off" maxlength="5" value="${esc(v)}" required></span>`;
 
 /** Opens the code modal, or the request modal when no session is open. prefill comes from a QR link. */
 export function openCheckin(prefill, msg) {
@@ -67,7 +71,7 @@ export function openCheckin(prefill, msg) {
   if (isSimple()) {
     openModal(`${modalHead('Check in to class')}
       <form data-form="checkin" class="stack">
-        <label class="field"><span class="lbl">6-digit code (shown by your instructor) or scan QR</span>
+        <label class="field"><span class="lbl">4-digit code (shown by your instructor) or scan QR</span>
           <div class="code-wrap sv-code">${codeInput(v)}<button type="button" class="scan-ic" data-act="scan" aria-label="Scan QR code">${ic('scanqr')}</button></div>
         </label>
         <p id="ciMsg" class="muted" role="alert"></p>
@@ -76,7 +80,7 @@ export function openCheckin(prefill, msg) {
   } else {
     openModal(`${modalHead('Check in to class')}
       <form data-form="checkin" class="stack">
-        <label class="field"><span class="lbl">6-digit class code (shown by your instructor)</span>
+        <label class="field"><span class="lbl">4-digit class code (shown by your instructor)</span>
           <div class="code-wrap">${codeInput(v)}</div>
         </label>
         <p id="ciMsg" class="muted" role="alert">You can also scan the QR code on the board.</p>
@@ -122,7 +126,7 @@ export async function openScan() {
           const r = window.jsQR(cx.getImageData(0, 0, w, h).data, w, h); if (r) vals = [r.data];
         }
         for (const raw of vals) {
-          const m = /[?&]code=(\d{6})/.exec(raw) || /^(\d{6})$/.exec(raw);   // a check-in link or a bare code
+          const m = /[?&]code=(\d{4})/.exec(raw) || /^(\d{4})$/.exec(raw);   // a check-in link or a bare code
           if (m) { closeModal(); showCheckInResult(doCheckIn(m[1]), m[1]); return; }
         }
       } catch { /* keep trying */ }

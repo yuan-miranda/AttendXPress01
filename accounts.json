@@ -1,0 +1,65 @@
+{
+  "domain": "baliuag.sti.edu.ph",
+  "accounts": [
+    {
+      "email": "aquino.214000@baliuag.sti.edu.ph",
+      "role": "student",
+      "id": "02000214000",
+      "name": "Aquino, Mark Joseph B."
+    },
+    {
+      "email": "bautista.214037@baliuag.sti.edu.ph",
+      "role": "student",
+      "id": "02000214037",
+      "name": "Bautista, Angelica M."
+    },
+    {
+      "email": "castillo.214074@baliuag.sti.edu.ph",
+      "role": "student",
+      "id": "02000214074",
+      "name": "Castillo, John Paul R."
+    },
+    {
+      "email": "salumbides.100001@baliuag.sti.edu.ph",
+      "role": "instructor",
+      "id": "02000100001",
+      "name": "Billy Joe Salumbides"
+    },
+    {
+      "email": "toribio.100002@baliuag.sti.edu.ph",
+      "role": "instructor",
+      "id": "02000100002",
+      "name": "Ivonie Joice Toribio"
+    },
+    {
+      "email": "enrile.100003@baliuag.sti.edu.ph",
+      "role": "instructor",
+      "id": "02000100003",
+      "name": "Jocelyn Enrile"
+    },
+    {
+      "email": "ocampo.100004@baliuag.sti.edu.ph",
+      "role": "instructor",
+      "id": "02000100004",
+      "name": "Jocelyn Ocampo"
+    },
+    {
+      "email": "cenita.100005@baliuag.sti.edu.ph",
+      "role": "instructor",
+      "id": "02000100005",
+      "name": "Jonelle Angelo Cenita"
+    },
+    {
+      "email": "paulino.100006@baliuag.sti.edu.ph",
+      "role": "instructor",
+      "id": "02000100006",
+      "name": "Kar-El Paulino"
+    },
+    {
+      "email": "tangcangco.100007@baliuag.sti.edu.ph",
+      "role": "instructor",
+      "id": "02000100007",
+      "name": "Lovely Princess Tangcangco"
+    }
+  ]
+}

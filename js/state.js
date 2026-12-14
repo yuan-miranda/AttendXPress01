@@ -16,7 +16,9 @@ export const KEY = 'attendxpress.v1';
 export let S = null;
 export let me = lsGet('localStorage', 'attendxpress.me');
 export let role = lsGet('sessionStorage', 'axp.role') || lsGet('localStorage', 'attendxpress.role') || 'student';
-export let pendingCode = null;   // 6-digit code from a scanned QR link, used once a student is picked
+export let account = lsGet('localStorage', 'attendxpress.account');   // email of whoever is signed in on this device
+export let teacher = lsGet('localStorage', 'attendxpress.teacher');   // the instructor using this device (each teacher keeps their own subjects)
+export let pendingCode = null;   // 4-digit code from a scanned QR link, used once a student is picked
 
 export const ui = {
   view: null, subj: null, date: todayStr(), q: '', sort: 'name', rf: 'all', openSubj: null,
@@ -24,8 +26,13 @@ export const ui = {
   repSubj: 'all', repType: 'term', repDate: todayStr(), repSortK: null, repSortDir: 1, repSem: '1st'
 };
 
+/** Re-points the date filters at "today" (after the app clock was changed). */
+export function resetUiDates() { ui.date = ui.repDate = todayStr(); ui.histMonth = todayStr().slice(0, 7); }
+
 export function setState(next) { S = next; clearStatsCache(); }
 export function setRole(r) { role = r; }
+export function setAccount(email) { account = email; lsSet('localStorage', 'attendxpress.account', email || ''); }
+export function setTeacher(name) { teacher = name; lsSet('localStorage', 'attendxpress.teacher', name || ''); }
 export function setMe(id) { me = id; lsSet('localStorage', 'attendxpress.me', id || ''); }
 export function setPendingCode(c) { pendingCode = c; }
 export function takePendingCode() { const c = pendingCode; pendingCode = null; return c; }

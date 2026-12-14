@@ -91,7 +91,7 @@ html.simple .side-toggle {
 
 .sv-code {
   position: relative;
-  padding: 8px 56px 8px 12px;
+  padding: 8px 56px;
 }
 
 .sv-code .code-inner {
@@ -303,6 +303,45 @@ html.simple .side-toggle {
   transition: opacity .2s, background-color .2s, color .2s, transform .35s;
 }
 
+.deck-eye {
+  position: absolute;
+  bottom: 34px;
+  right: 44px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted, #7b8596);
+  opacity: .75;
+  cursor: pointer;
+  transition: opacity .2s, background-color .2s, color .2s;
+}
+
+.deck-eye .ic {
+  width: 20px;
+  height: 20px;
+}
+
+.deck-eye:hover {
+  opacity: 1;
+  background: rgba(0, 87, 184, .08);
+  color: #0057B8;
+}
+
+[data-theme="dark"] .deck-eye:hover {
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
+}
+
+.deck.cards-off .deck-card {
+  opacity: 0 !important;   /* fades out; the space stays */
+  pointer-events: none;
+}
+
 .deck-reset .ic {
   width: 20px;
   height: 20px;
@@ -399,4 +438,33 @@ html.simple .side-toggle {
 .deck-card:not(.top) .dc-slot.hl {
   background: transparent;
   color: inherit;
+}
+
+/* ---- Login screen: no sidebar or header, just the card ---- */
+html.login #nav,
+html.login .topbar {
+  display: none;
+}
+
+html.login .app {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+html.login .login-page {
+  min-height: 70vh;
+  justify-content: center;
+}
+
+.login-card {
+  max-width: 420px;
+  margin: 0 auto;
+  width: 100%;
+  align-self: center;
+}
+
+.login-msg {
+  min-height: 1.2em;
+  margin: 0;
+  color: var(--red, #c0392b);
+  font-size: .85rem;
 }

@@ -91,6 +91,14 @@ a.checkin.slip {
   color: #fff;
 }
 
+a.checkin.slip:hover {
+  box-shadow: 0 8px 18px rgba(0, 87, 184, .35);   /* blue glow to match the button, not the yellow one */
+}
+
+[data-theme="dark"] .checkin:hover {
+  box-shadow: 0 8px 18px rgba(255, 255, 255, .12);
+}
+
 /* ---- Subject cards ---- */
 .subj-top {
   display: flex;
@@ -380,3 +388,4 @@ a.checkin.slip {
     padding: 16px;
   }
 }
+

@@ -1,10 +1,11 @@
 /* AttendXPress - attendance app for BSIT 2B, STI College Baliuag.
    Entry point: loads state, wires the page-wide event handlers, starts the clock and live sync.
    All clicks go through data-act="name" (actions/), all forms through data-form="name". */
-import { $, todayStr, parse, lsGet, lsSet } from './utils.js';
+import { $, todayStr, parse, lsGet } from './utils.js';
 import { ic } from './icons.js';
-import { S, ui, phoneQuery, initState, setRole, setPendingCode } from './state.js';
+import { ui, phoneQuery, initState, setPendingCode } from './state.js';
 import { hasDay } from './schedule.js';
+import { mine } from './attendance.js';
 import { closeModal, modalOpen } from './ui.js';
 import { render } from './render.js';
 import { renderRoster } from './views/instructor/roster.js';
@@ -31,7 +32,7 @@ function onChange(e) {
   ui[k] = e.target.value || (k === 'date' || k === 'repDate' ? todayStr() : '');
   if (k === 'date') {   // new date: show only that day's subjects, keep the current one if it meets
     ui.all = false;
-    const day = S.subjects.filter(x => hasDay(x, parse(ui.date).getDay()));
+    const day = mine().filter(x => hasDay(x, parse(ui.date).getDay()));
     if (day.length && !day.some(x => x.code === ui.subj)) ui.subj = day[0].code;
   }
   render();
@@ -63,9 +64,9 @@ function init() {
   if (lsGet('localStorage', 'attendxpress.collapsed')) $('#app').classList.add('collapsed');
 
   // Opened from a check-in QR: remember the code, switch to the student view, clean the URL.
-  const m = /[?&]code=(\d{6})/.exec(location.search);
+  const m = /[?&]code=(\d{4})/.exec(location.search);
   if (m) {
-    setPendingCode(m[1]); setRole('student'); lsSet('sessionStorage', 'axp.role', 'student');
+    setPendingCode(m[1]);
     try { history.replaceState(null, '', location.href.split('?')[0]); } catch { /* ignore */ }
   }
 

@@ -1,6 +1,8 @@
 /* Student actions: check in, requests, excuses, subject cards, history month and filter. */
-import { pad, uid, todayStr } from '../utils.js';
+import { $, pad, uid, todayStr } from '../utils.js';
+import { ic } from '../icons.js';
 import { S, me, ui, save } from '../state.js';
+import { nowMs } from '../time.js';
 import { markOf } from '../attendance.js';
 import { doCheckIn } from '../checkin.js';
 import { toast, closeModal } from '../ui.js';
@@ -20,6 +22,13 @@ export const actions = {
   scan: openScan,
   openExcuse: el => openExcuse(el.dataset.code, el.dataset.date),
   deckReset,
+  deckEye: el => {   // hide or show the cards (the layout stays), remembered on this device
+    const d = $('#deck'); if (!d) return;
+    const off = d.classList.toggle('cards-off');
+    try { localStorage.setItem('attendxpress.hideCards', off ? '1' : '0'); } catch { /* ignore */ }
+    el.innerHTML = ic(off ? 'eyeoff' : 'eye');
+    el.title = el.ariaLabel = off ? 'Show cards' : 'Hide cards';
+  },
   subjOpen: el => { ui.openSubj = ui.openSubj === el.dataset.code ? null : el.dataset.code; render(); window.scrollTo(0, 0); },
   histSubj: el => { ui.histSubj = el.dataset.code; render(); },
   histPrev: () => shiftMonth(-1),
@@ -35,12 +44,12 @@ export const forms = {
     if (S.excuses.some(x => x.kind === 'checkin' && x.sid === me && x.subject === code && x.date === date && x.status === 'pending')) {
       closeModal(); toast('You already sent a request for that class.'); return;
     }
-    S.excuses.push({ id: uid(), kind: 'checkin', sid: me, subject: code, date, reason: f.note.value.trim() || 'Asking to be checked in.', hasDoc: false, status: 'pending', createdAt: Date.now() });
+    S.excuses.push({ id: uid(), kind: 'checkin', sid: me, subject: code, date, reason: f.note.value.trim() || 'Asking to be checked in.', hasDoc: false, status: 'pending', createdAt: nowMs() });
     save(); closeModal(); render(); toast('Request sent to your instructor.', 'ok');
   },
   excuse: f => {
     const [code, date] = f.ab.value.split('|');
-    S.excuses.push({ id: uid(), sid: me, subject: code, date, reason: f.reason.value.trim(), hasDoc: f.doc.checked, status: 'pending', createdAt: Date.now() });
+    S.excuses.push({ id: uid(), sid: me, subject: code, date, reason: f.reason.value.trim(), hasDoc: f.doc.checked, status: 'pending', createdAt: nowMs() });
     save(); closeModal(); render(); toast('Request sent to your instructor.', 'ok');
   }
 };

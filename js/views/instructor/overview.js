@@ -1,9 +1,10 @@
 /* Instructor overview: today's classes, class-wide numbers and students near the absence limit. */
-import { esc, fmtDate, fmtTime, todayStr, plural } from '../../utils.js';
+import { esc, fmtDate, fmtTime, todayStr, plural, toMin, nowMinutes } from '../../utils.js';
 import { ic } from '../../icons.js';
-import { S } from '../../state.js';
+import { S, teacher } from '../../state.js';
+import { nowDate } from '../../time.js';
 import { entriesOn } from '../../schedule.js';
-import { key, levelOf, riskList, overallRate } from '../../attendance.js';
+import { mine, key, levelOf, riskList, overallRate } from '../../attendance.js';
 
 function todayRow(s, today) {
   const rec = S.records[key(s.code, today)]; const marked = rec ? Object.values(rec).filter(x => x.s).length : 0;
@@ -19,14 +20,18 @@ function riskRows(risk) {
 }
 
 export function viewOverview() {
-  const now = new Date(), today = todayStr();
-  const todays = entriesOn(now.getDay());
+  const now = nowDate(), today = todayStr();
+  const codes = new Set(mine().map(x => x.code));
+  const todays = entriesOn(now.getDay()).filter(e => codes.has(e.code));
   const risk = riskList();
   const crit = risk.filter(r => r.l === 'crit').length;
-  const firstCode = (S.subjects[0] || {}).code || '';
+  const firstCode = (mine()[0] || {}).code || '';
+  const nowMin = nowMinutes();
+  const live = todays.find(e => toMin(e.start) <= nowMin && nowMin < toMin(e.end));
+  const target = live || todays[0] || mine()[0] || {};
   return `<section class="page">
-      <div class="banner"><div><h1>Overview</h1><p>${esc(fmtDate(today, true))} - BSIT 2B - ${plural(S.students.length, 'student')}</p></div>
-        <button class="btn gold" data-act="openSheet" data-code="${esc((todays[0] || S.subjects[0] || {}).code || '')}">${ic('check')} Take attendance</button></div>
+      <button class="checkin${live ? ' open' : ''}" data-act="openSheet" data-code="${esc(target.code || '')}"><span class="checkin-tx"><strong>Take attendance</strong></span></button>
+      <div class="banner"><div><h1>Overview</h1><p>${esc(fmtDate(today, true))} - BSIT 2B - ${plural(S.students.length, 'student')}${teacher ? ' - ' + esc(teacher) : ''}</p></div></div>
       <div class="stats s4">
         <div class="stat"><span class="num">${todays.length}</span><span class="cap">Classes today</span></div>
         <div class="stat"><span class="num">${overallRate()}%</span><span class="cap">Attendance</span></div>

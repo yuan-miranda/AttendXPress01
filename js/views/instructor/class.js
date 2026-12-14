@@ -2,6 +2,7 @@
 import { esc, plural } from '../../utils.js';
 import { ic } from '../../icons.js';
 import { S } from '../../state.js';
+import { mine } from '../../attendance.js';
 import { schedText } from '../../schedule.js';
 
 function subjectRow(s) {
@@ -18,9 +19,9 @@ function studentRow(s) {
 
 export function viewClass() {
   const students = S.students.slice().sort((a, b) => a.name.localeCompare(b.name));
-  return `<section class="page"><div class="page-head"><div><h1>Class</h1><p>BSIT 2B - ${plural(S.students.length, 'student')} - ${plural(S.subjects.length, 'subject')}</p></div></div>
+  return `<section class="page"><div class="page-head"><div><h1>Class</h1><p>BSIT 2B - ${plural(S.students.length, 'student')} - ${plural(mine().length, 'subject')}</p></div></div>
       <div class="card flush"><div class="card-title"><h2>Subjects</h2><button class="btn small primary" data-act="addSubject">${ic('plus')} Add subject</button></div>
-        ${S.subjects.map(subjectRow).join('') || '<div class="empty"><p>No subjects.</p></div>'}
+        ${mine().map(subjectRow).join('') || '<div class="empty"><p>No subjects.</p></div>'}
       </div>
       <div class="card flush"><div class="card-title"><h2>Add a student</h2><button class="btn small primary" type="submit" form="addStudentForm">${ic('plus')} Add student</button></div>
         <form id="addStudentForm" data-form="addStudent" class="add-form">

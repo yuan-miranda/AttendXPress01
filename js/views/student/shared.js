@@ -24,7 +24,7 @@ export function checkinButton(day) {
 export function classRow(s, rec, now, today) {
   const nowMin = nowMinutes(now);
   let tag;
-  if (rec && rec.s) tag = sBadge(rec.s);
+  if (rec && rec.s) tag = sBadge(rec.s, rec.auto);
   else if (sessionFor(s.code, today)) tag = '<span class="badge info">Check-in open</span>';
   else if (toMin(s.start) <= nowMin && nowMin < toMin(s.end)) tag = '<span class="badge info">Happening now</span>';
   else if (nowMin >= toMin(s.end)) tag = '<span class="badge none">No record</span>';

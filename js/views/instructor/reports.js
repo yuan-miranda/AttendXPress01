@@ -4,7 +4,7 @@ import { esc, ymd, parse, addDays, fmtDate } from '../../utils.js';
 import { ic } from '../../icons.js';
 import { S, ui } from '../../state.js';
 import { cfg } from '../../config.js';
-import { stats, levelOf, LEVEL_LABEL, RANK } from '../../attendance.js';
+import { mine, stats, levelOf, LEVEL_LABEL, RANK } from '../../attendance.js';
 import { toast } from '../../ui.js';
 
 const REPORT_TYPES = [['daily', 'Daily (one date)'], ['weekly', 'Weekly (week of date)'], ['prelim', 'Prelim'], ['midterm', 'Midterm'], ['prefinal', 'Pre Finals'], ['finals', 'Finals'], ['term', 'Whole term']];
@@ -24,7 +24,7 @@ function reportRange() {
 
 function buildReport() {
   const { from, to } = reportRange();
-  const codes = ui.repSubj === 'all' ? S.subjects.map(s => s.code) : [ui.repSubj];
+  const codes = ui.repSubj === 'all' ? mine().map(s => s.code) : [ui.repSubj];
   const rows = S.students.slice().sort((a, b) => a.name.localeCompare(b.name)).map(st => {
     const x = stats(st.id, codes, from, to);
     // standing is based on whole-term absences in the worst subject
@@ -69,7 +69,7 @@ export function viewReports() {
       <div class="page-head no-print"><div><h1>Reports</h1><p>Summaries you can export or print.</p></div></div>
       <div class="card no-print"><div class="grid cols-4">
         <label class="field"><span class="lbl">School year &amp; term</span><select data-ui="repSem">${selectOpt('1st', '1st Term', ui.repSem)}${selectOpt('2nd', '2nd Term', ui.repSem)}</select></label>
-        <label class="field"><span class="lbl">Subject</span><select data-ui="repSubj"><option value="all">All</option>${S.subjects.map(s => `<option value="${esc(s.code)}" ${ui.repSubj === s.code ? 'selected' : ''}>${esc(s.code)}</option>`).join('')}</select></label>
+        <label class="field"><span class="lbl">Subject</span><select data-ui="repSubj"><option value="all">All</option>${mine().map(s => `<option value="${esc(s.code)}" ${ui.repSubj === s.code ? 'selected' : ''}>${esc(s.code)}</option>`).join('')}</select></label>
         <label class="field"><span class="lbl">Report</span><select data-ui="repType">${REPORT_TYPES.map(([k, l]) => selectOpt(k, l, ui.repType)).join('')}</select></label>
         ${ui.repType === 'daily' || ui.repType === 'weekly' ? `<label class="field"><span class="lbl">Date</span><input type="date" data-ui="repDate" value="${ui.repDate}"></label>` : ''}
         <div class="row-flex" style="align-items:flex-end"><button class="btn" data-act="exportCsv">${ic('download')} CSV</button><button class="btn" data-act="print">${ic('print')} Print</button></div>

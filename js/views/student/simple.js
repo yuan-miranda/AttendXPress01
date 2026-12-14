@@ -51,6 +51,8 @@ function deckCard(s, k, sid, curCode, now, nowMin) {
         </div>`;
 }
 
+const cardsHidden = () => { try { return localStorage.getItem('attendxpress.hideCards') === '1'; } catch { return false; } };
+const EYE_BTN = () => `<button type="button" class="deck-eye" data-act="deckEye" aria-label="${cardsHidden() ? 'Show cards' : 'Hide cards'}" title="${cardsHidden() ? 'Show cards' : 'Hide cards'}">${ic(cardsHidden() ? 'eyeoff' : 'eye')}</button>`;
 const RESET_BTN = () => `<button type="button" class="deck-reset" data-act="deckReset" aria-label="Back to current subject" title="Back to current subject">${ic('rotatecw')}</button>`;
 
 export function viewSimple() {
@@ -66,7 +68,7 @@ export function viewSimple() {
   return `<section class="page simple-page">
       ${checkinButton(day)}
       <div class="sv-center">
-        <div class="deck" id="deck" data-cur="${curIdx}">${RESET_BTN()}${S.subjects.map((s, k) => deckCard(s, k, st.id, curCode, now, nowMin)).join('')}</div>
+        <div class="deck${cardsHidden() ? ' cards-off' : ''}" id="deck" data-cur="${curIdx}">${EYE_BTN()}${RESET_BTN()}${S.subjects.map((s, k) => deckCard(s, k, st.id, curCode, now, nowMin)).join('')}</div>
         <h1>${esc(head)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}
       </div>
       ${todays.length ? `<div class="card flush"><div class="card-title"><h2>Today</h2></div>${todays.map(s => classRow(s, markOf(s.code, today, st.id), now, today)).join('')}</div>` : ''}

@@ -1,9 +1,10 @@
 /* Student check-in rules: what the big button should do today, and checking in with a code. */
 import { S, me, save } from './state.js';
 import { cfg } from './config.js';
-import { todayStr, toMin, nowMinutes } from './utils.js';
-import { entriesOn } from './schedule.js';
-import { STATUS, key, activeSessions } from './attendance.js';
+import { nowMs, nowDate } from './time.js';
+import { todayStr, toMin, nowMinutes, parse } from './utils.js';
+import { entriesOn, slotsOf } from './schedule.js';
+import { STATUS, key, activeSessions, subject } from './attendance.js';
 
 /**
  * Everything the student home screens need to know about today, for one student.
@@ -18,12 +19,13 @@ import { STATUS, key, activeSessions } from './attendance.js';
  *   lateCode  - subject marked Late in a class that has started (admission slip)
  *   doneLabel - 'Checked in' / 'Excused' for a finished day, else ''
  */
-export function studentDay(st, now = new Date()) {
+export function studentDay(st, now = nowDate()) {
   const today = todayStr(), nowMin = nowMinutes(now);
   const todays = entriesOn(now.getDay());
   const act = activeSessions().filter(s => s.date === today);
-  const status = code => { const r = S.records[key(code, today)]; const v = r && r[st.id]; return v && v.s; };
-  const isIn = code => { const s = status(code); return !!(s && s !== 'A'); };
+  const mark = code => { const r = S.records[key(code, today)]; return r && r[st.id]; };
+  const status = code => { const v = mark(code); return v && v.s; };
+  const isIn = code => { const v = mark(code); return !!(v && v.s && v.s !== 'A' && !v.auto); };   // automatic marks are not a check-in
 
   const ciList = act.length ? act.map(s => s.subject) : Array.from(new Set(todays.map(s => s.code)));
   const requested = !act.length && S.excuses.some(x => x.kind === 'checkin' && x.sid === st.id && x.status === 'pending' && x.date === today);
@@ -38,25 +40,31 @@ export function studentDay(st, now = new Date()) {
   const excuse = !absent.length ? null : unsent ? { code: unsent, date: today, sent: false } : { code: absent[0], date: today, sent: true };
   const lateCode = !excuse && !act.length ? ciList.find(c => started.has(c) && status(c) === 'L') : undefined;
 
-  const marks = S.subjects.map(x => status(x.code)).filter(v => v && v !== 'A');
+  const marks = S.subjects.map(x => mark(x.code)).filter(v => v && v.s && v.s !== 'A' && !v.auto).map(v => v.s);
   const doneLabel = allIn || (done && !requested && marks.length) ? (marks.length && marks.every(v => v === 'E') ? 'Excused' : 'Checked in') : '';
 
   return { st, now, today, nowMin, todays, act, ciList, requested, notYet, allIn, done, excuse, lateCode, doneLabel };
 }
 
-/** Checks the current student in with a 6-digit session code. Late after cfg.lateMin minutes. */
+/** Late = cfg.lateMin or more minutes after the class started (after the session opened, if the class has no slot). */
+function isLate(sess) {
+  const sb = subject(sess.subject), wd = parse(sess.date).getDay(), nowMin = nowMinutes();
+  const starts = sb ? slotsOf(sb).filter(x => x.d === wd && toMin(x.start) <= nowMin).map(x => toMin(x.start)).sort((a, b) => b - a) : [];
+  return starts.length ? nowMin - starts[0] >= cfg.lateMin : (nowMs() - sess.startedAt) / 60000 > cfg.lateMin;
+}
+
+/** Checks the current student in with a 4-digit session code. */
 export function doCheckIn(raw) {
   const code = String(raw || '').replace(/\D/g, '');
-  if (code.length !== 6) return { ok: false, msg: 'Please enter all 6 digits.' };
+  if (code.length !== 4) return { ok: false, msg: 'Please enter all 4 digits.' };
   const sess = activeSessions().find(s => s.code === code);
   if (!sess) return { ok: false, msg: 'That code is not valid or has already closed. Ask your instructor.' };
   const k = key(sess.subject, sess.date);
   const rec = S.records[k] || (S.records[k] = {});
   const prev = rec[me];
-  if (prev && prev.s && prev.s !== 'A') return { ok: false, msg: `You are already marked ${STATUS[prev.s].label} for ${sess.subject}.` };
-  const mins = (Date.now() - sess.startedAt) / 60000;
-  const s = mins > cfg.lateMin ? 'L' : 'P';
-  rec[me] = { s, n: `Self check-in ${new Date().toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })}` };
+  if (prev && prev.s && prev.s !== 'A' && !prev.auto) return { ok: false, msg: `You are already marked ${STATUS[prev.s].label} for ${sess.subject}.` };
+  const s = isLate(sess) ? 'L' : 'P';
+  rec[me] = { s, n: `Self check-in ${nowDate().toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })}` };
   save();
   return { ok: true, s, sess };
 }
