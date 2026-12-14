@@ -25,7 +25,7 @@ const SEED_STUDENTS = [
   'Yap, Gabriel Anthony M.', 'Zamora, Lance Daniel P.'
 ];
 
-export const SEED_SUBJECTS = [
+const SEED_SUBJECTS = [
   { code: 'RIZAL', name: 'Life and Works of Rizal', instructor: 'Lovely Princess Tangcangco', room: 'TBA', slots: [{ d: 1, start: '12:30', end: '14:30' }, { d: 2, start: '11:00', end: '12:00' }] },
   { code: 'OS', name: 'Platform Technology (Operating Systems)', instructor: 'Kar-El Paulino', room: 'TBA', slots: [{ d: 1, start: '14:30', end: '16:30' }, { d: 2, start: '08:00', end: '11:00' }] },
   { code: 'RPH', name: 'Readings in Philippine History', instructor: 'Ivonie Joice Toribio', room: 'TBA', slots: [{ d: 1, start: '16:30', end: '18:00' }, { d: 4, start: '08:00', end: '09:30' }] },

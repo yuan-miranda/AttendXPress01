@@ -1,10 +1,9 @@
 /* Student check-in rules: what the big button should do today, and checking in with a code. */
-import { S, me, save } from './state.js';
-import { cfg } from './config.js';
-import { nowMs, nowDate } from './time.js';
-import { todayStr, toMin, nowMinutes, parse } from './utils.js';
-import { entriesOn, slotsOf } from './schedule.js';
-import { STATUS, key, activeSessions, subject } from './attendance.js';
+import { S } from './state.js';
+import { nowDate } from './time.js';
+import { todayStr, toMin, nowMinutes } from './utils.js';
+import { entriesOn } from './schedule.js';
+import { key, activeSessions } from './attendance.js';
 import { sendCheckIn } from './sync.js';
 
 /**

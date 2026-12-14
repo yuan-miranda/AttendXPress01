@@ -26,6 +26,7 @@ TOKEN_DAYS = 30
 STATUS_LABEL = {'P': 'Present', 'L': 'Late', 'A': 'Absent', 'E': 'Excused'}
 
 
+# ---------- storage ----------
 def load_json(path, default):
     try:
         with open(path, encoding='utf8') as f:
@@ -42,7 +43,7 @@ def write_json(path, obj):
 
 
 def empty_state():
-    return {'v': 1, 'settings': {}, 'students': [], 'subjects': [], 'records': {}, 'sessions': [], 'excuses': [], 'sched': 3, 'roster': 3}
+    return {'v': 1, 'settings': {}, 'students': [], 'subjects': [], 'records': {}, 'sessions': [], 'excuses': []}
 
 
 state = load_json(DATA, None)

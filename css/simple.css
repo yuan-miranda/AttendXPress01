@@ -20,7 +20,6 @@ html.simple .topbar {
 
 html.simple #btnSettings,
 html.simple .brand-text,
-html.simple .role-switch,
 html.simple .clock,
 html.simple .side-toggle {
   display: none;

@@ -35,17 +35,15 @@ Instructor attendance sheet:
 
 3. Open `http://localhost:3000` on this computer. Phones on the same Wi-Fi open the `http://192.168.x.x:3000` address the server prints.
 
-Every device shares the same data through the server (live sync). Data is saved in `data.json`; delete it to start fresh. Stop the server with Ctrl+C.
+The server is the only source of truth. Every device shares the same data through it (live sync), and browsers keep no copy of the data. Data is saved in `data.json`, passwords in `auth.json`. **Stop the server with Ctrl+C before you edit or delete those files**, because the server rewrites them from memory.
 
-Any other static server also works (for example `python -m http.server`), but then each browser keeps its own data and there is no live sync.
-Double-clicking `index.html` does **not** work: browsers do not load JavaScript modules from `file://` pages, and the page says so.
+Only `server.py` works: it checks logins and check-in codes and makes the automatic marks. A plain static server or double-clicking `index.html` does not work. Before putting it online, run it behind HTTPS on a host that can keep a Python process and websockets running (not Vercel serverless).
 
 ## How to use it
 
-Use the **Student / Instructor** switch at the top (demo only, there is no login).
+Log in with your school email (see Accounts). What you see depends on your account.
 
 **Student**
-- First time: pick your name. This device remembers it.
 - On a phone you get the simple view: one big button, a deck of subject cards (swipe or tap the sides), and one line that says what to do.
   - **Check in** opens when a class has started. With a QR session open you type the 4-digit code or scan the QR; without one you can send a check-in request.
   - **Excuse** replaces it when you are marked Absent in a class that has started. **Admission slip** replaces it when you are marked Late.
@@ -57,19 +55,22 @@ Use the **Student / Instructor** switch at the top (demo only, there is no login
 - Attendance: pick a subject and date, tap P / L / A / E for each student (or press the keys). It opens only once the class has started; past days are locked. "Start QR check-in" shows a QR code and code with a countdown. "Finish & save" marks anyone left blank as Absent.
 - Requests: approve (check-in request = Present, excuse = Excused) or decline.
 - Reports: daily, weekly, prelim, midterm, pre finals, finals or whole term. Sort any column, export CSV or print.
-- Class: subjects with any number of day + time slots, and the student list.
+- Class: subjects with any number of day + time slots, and the student list. Only the admin can add, edit or delete students and subjects.
 
-Warning (yellow) starts 1 absence below the limit; Critical / FDA risk (red) is at the limit (3 by default). Class settings live in `config.json` (term name, absence limit, late minutes, QR timer, grading period weeks, term start dates). Edit it and refresh. The Settings button (sliders icon) only has dark mode, view/student switching and demo reset.
+**Admin**
+- Everything an instructor can do for every subject, plus the Admin tab (list of accounts with a category filter, Sign out and Reset password) and, in Settings, the test clock and Reset demo data.
+
+Warning (yellow) starts 1 absence below the limit; Critical / FDA risk (red) is at the limit (3 by default). Class settings live in `config.json` (term name, absence limit, late minutes, QR timer, grading period weeks, term start dates). Edit it and refresh. The Settings button has dark mode, font and Log out (the admin also gets the test clock and demo reset).
 
 ## Accounts
 
-Everyone logs in with a school email: `lastname.xxxxxx@baliuag.sti.edu.ph`, where `xxxxxx` is the last 6 digits of the ID (instructors use the same pattern). The password starts as the same 6 digits. It is stored as plain text, which is fine for a demo and not for production. The accounts live in `accounts.json` (`email`, `password`, `role` as `student` or `instructor`, `id`, `name`). A student added in the Class tab can log in with the same pattern right away. A student sees the student side. An instructor only sees their own subjects, matched by the instructor name on each subject.
+Everyone logs in with a school email: `lastname.xxxxxx@baliuag.sti.edu.ph`, where `xxxxxx` is the last 6 digits of the ID (instructors use the same pattern). The starting password is the same 6 digits (or the `password` field in `accounts.json`). The first login must pick a new password. Passwords are stored hashed (PBKDF2) in `auth.json` and are checked on the server; `accounts.json`, `data.json` and `auth.json` are never sent to browsers. Login tries are rate limited. The accounts live in `accounts.json` (`email`, `password`, `role` as `student`, `instructor` or `admin`, `id`, `name`). A student added in the Class tab can log in with the same pattern right away. An instructor only sees their own subjects, matched by the instructor name on each subject. An admin can reset a password (back to the starting one) or sign an account out.
 
 ## Folder structure
 
 ```
 index.html            page shell (header, nav, main, modal, toasts)
-server.py             static file server + live sync (WebSocket), saves data.json
+server.py             static files, login, live sync (WebSocket), check-in codes, automatic marks; saves data.json and auth.json
 config.json           class settings (see above)
 css/                  loaded in this order (later files may override earlier ones)
   base.css            theme colors (light + dark), element defaults, utilities
@@ -82,13 +83,13 @@ css/                  loaded in this order (later files may override earlier one
   print.css           printed reports
 js/
   main.js             entry point: loads state, page-wide event handlers, starts clock and sync
-  state.js            the data (S), this device's student (me), role, ui state, load/save, migrations
+  state.js            the data (S, filled by the server), this device's student (me), role, ui state, save
   config.js           loads config.json (with defaults)
   font.js             font choice (Settings > Font), fonts declared in css/fonts.css
   time.js             the app clock: real time, or the "Pretend it is" test time from Settings
-  auto.js             automatic Late (15 min after the subject starts) and Absent (after it ends) marks
+  accounts.js         login, token and admin calls to the server
   seed.js             sample data for a fresh start / "Reset demo data"
-  sync.js             live sync with server.py (diff + patch), and between tabs
+  sync.js             live sync with server.py (diff + patch) and check-in requests
   attendance.js       records, counts, absence levels, requests, setMark
   checkin.js          studentDay(): what the student's big button shows today; doCheckIn()
   schedule.js         subject time slots (several per subject, per day)
@@ -98,8 +99,9 @@ js/
   ui.js               toasts, modal, confirm dialog, dismissible notices
   clock.js            header clock and QR countdowns
   utils.js, icons.js  small helpers and the SVG icons
-  views/student/      pick, simple, home, subjects, history, excuses (+ shared pieces)
+  views/student/      simple, home, subjects, history, excuses (+ shared pieces)
   views/instructor/   overview, sheet, roster, requests, reports, class
+  views/              login, admin
   modals/             check-in / request / excuse / QR scan, subject editor, settings
   actions/            click actions (data-act) and form handlers (data-form), by feature
 vendor/               open-source libraries: qrcode-generator (MIT) and jsQR (QR scanning fallback)
@@ -111,16 +113,16 @@ docs/screenshots/     images used in this README
 
 - Every screen is a function that returns HTML (`views/`). `render()` picks the screen and draws it.
 - Buttons have `data-act="name"` and forms have `data-form="name"`. `main.js` sends every click and submit to the matching function in `actions/`.
-- Data changes go through `save()`, which stores to `localStorage` (`attendxpress.v1`) and sends the change to the other devices.
+- Data changes go through `save()`, which sends the change to the server. The server checks who may change what and passes it on to the other devices. The browser only stores the login token and the dark-mode flag.
 - To add a screen: write a `viewX()` in `views/`, add it to `NAV` and `VIEWS` in `render.js`. To add a button: give it `data-act="doX"` and add `doX` to an `actions/` file.
 
 ## Data
 
-Saved in `localStorage` under `attendxpress.v1`, and in `data.json` when using the server:
+Saved in `data.json` by the server:
 
-- `records['2026-12-14|RIZAL'] = { studentId: { s: 'P' | 'L' | 'A' | 'E', n: 'note' } }`
+- `records['2026-12-14|RIZAL'] = { studentId: { s: 'P' | 'L' | 'A' | 'E', n: 'note', auto: 1 } }` (`auto` marks an automatic Late or Absent)
 - `subjects[]`: `{ code, name, instructor, room, color, slots: [{ d: 0-6, start: 'HH:MM', end: 'HH:MM' }] }`
-- `excuses[]`: excuse and check-in requests (`kind: 'checkin'`), with `status` pending / approved / declined
-- `sessions[]`: open QR check-ins; `saved`: sheets finished with "Finish & save"; `settings` (dark mode only)
+- `excuses[]`: excuse and check-in requests (`kind: 'checkin'`), with `status` pending / approved / declined. An absence can be excused once: pending, approved and declined requests all use it up (a declined check-in request does not).
+- `sessions[]`: open QR check-ins; `autoQr`: automatic sessions already opened today; `settings` (dark mode, test clock)
 
-The sample data is 3 students and the 8 subjects of the 2026-2027 1st Term with their real schedule, plus about 6 weeks of sample attendance. Old saved data is upgraded automatically on load.
+The sample data (Settings > Reset demo data, admin only) is 3 students and the 8 subjects of the 2026-2027 1st Term with their real schedule, plus about 6 weeks of sample attendance. The server uses `utcOffsetHours` from `config.json` (default 8) for the automatic marks.

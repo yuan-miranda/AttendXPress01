@@ -6,15 +6,6 @@
   border-bottom: 1px solid var(--line);
 }
 
-[data-theme="dark"] .role-switch {
-  border-color: var(--line);
-}
-
-[data-theme="dark"] .role-switch button[aria-pressed="true"] {
-  background: #f2f2f2;
-  color: #0a0a0a;
-}
-
 .topbar {
   position: sticky;
   top: 0;
@@ -88,28 +79,6 @@
 .clock small {
   color: rgba(255, 255, 255, .8);
   font-size: .72rem;
-}
-
-.role-switch {
-  display: flex;
-  border: 1px solid rgba(255, 255, 255, .45);
-  border-radius: var(--r);
-  overflow: hidden;
-  flex: none;
-}
-
-.role-switch button {
-  border: 0;
-  background: transparent;
-  color: #fff;
-  padding: 5px 10px;
-  font-size: .8rem;
-  font-weight: 600;
-}
-
-.role-switch button[aria-pressed="true"] {
-  background: var(--gold);
-  color: #0b2a57;
 }
 
 .icon-btn {

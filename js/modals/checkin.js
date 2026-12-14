@@ -27,7 +27,7 @@ export function openExcuse(code, date) {
 }
 
 /* ---- check-in request (no session open) ---- */
-export function openCheckinRequest(msg) {
+function openCheckinRequest(msg) {
   if (needStudent()) return;
   const today = todayStr(), nowMin = nowMinutes();
   const subs = entriesOn(nowDate().getDay()).filter(e => toMin(e.start) <= nowMin && nowMin < toMin(e.end));   // only the class happening now

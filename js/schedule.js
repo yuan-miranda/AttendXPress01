@@ -9,8 +9,6 @@ export function slotsOf(s) {
 
 export function hasDay(s, wd) { return slotsOf(s).some(x => x.d === wd); }
 
-export function firstStart(s) { return slotsOf(s).map(x => x.start).sort()[0] || ''; }
-
 /** Every class meeting on a weekday, as subject copies carrying that slot's start/end, sorted by start time. */
 export function entriesOn(wd) {
   const out = [];

@@ -11,7 +11,7 @@ const REPORT_TYPES = [['daily', 'Daily (one date)'], ['weekly', 'Weekly (week of
 const PERIODS = ['prelim', 'midterm', 'prefinal', 'finals'];   // each cfg.periodWeeks long
 
 /** Start date of a term ('1st' or '2nd'). The 2nd term defaults to 20 weeks after the 1st. */
-export const semStart = sem => (sem === '2nd' ? (cfg.sem2Start || ymd(addDays(parse(cfg.termStart), 140))) : cfg.termStart);
+const semStart = sem => (sem === '2nd' ? (cfg.sem2Start || ymd(addDays(parse(cfg.termStart), 140))) : cfg.termStart);
 
 function reportRange() {
   const t = ui.repType, ts = parse(semStart(ui.repSem)), w = cfg.periodWeeks * 7;

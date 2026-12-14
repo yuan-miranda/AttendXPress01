@@ -30,7 +30,6 @@ export const sessionFor = (code, date) => activeSessions().find(s => s.subject =
 /* ---- requests (excuses and check-in requests share one list; kind: 'checkin' for the latter) ---- */
 /** Subjects the signed-in teacher holds (everything when no teacher is picked, and always on the student side). */
 export const mine = () => (role === 'instructor' && teacher ? S.subjects.filter(s => s.instructor === teacher) : S.subjects);
-export const teachers = () => Array.from(new Set(S.subjects.map(s => s.instructor).filter(Boolean)));
 /** Requests for the signed-in teacher's subjects only. */
 export const myExcuses = () => { const codes = new Set(mine().map(s => s.code)); return S.excuses.filter(x => codes.has(x.subject)); };
 export const pendingCount = () => myExcuses().filter(x => x.status === 'pending').length;
