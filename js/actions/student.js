@@ -1,4 +1,4 @@
-/* Student actions: check in, requests, excuses, subject cards, history month and filter. */
+/* Student actions: mark attendance, requests, excuses, subject cards, history month and filter. */
 import { $, pad, uid, todayStr } from '../utils.js';
 import { ic } from '../icons.js';
 import { S, me, ui, save } from '../state.js';
@@ -44,7 +44,7 @@ export const forms = {
     if (S.excuses.some(x => x.kind === 'checkin' && x.sid === me && x.subject === code && x.date === date && x.status === 'pending')) {
       closeModal(); toast('You already sent a request for that class.'); return;
     }
-    S.excuses.push({ id: uid(), kind: 'checkin', sid: me, subject: code, date, reason: f.note.value.trim() || 'Asking to be checked in.', hasDoc: false, status: 'pending', createdAt: nowMs() });
+    S.excuses.push({ id: uid(), kind: 'checkin', sid: me, subject: code, date, reason: f.note.value.trim() || 'Asking to be marked.', hasDoc: false, status: 'pending', createdAt: nowMs() });
     save(); closeModal(); render(); toast('Request sent to your instructor.', 'ok');
   },
   excuse: f => {

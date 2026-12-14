@@ -44,16 +44,16 @@ export const actions = {
   startSession: () => {
     if (gated()) return;
     const end = subjectEndMs(ui.subj, ui.date);
-    if (end && nowMs() >= end) { toast(`${ui.subj} has already ended, so check-in can't be opened.`); return; }
+    if (end && nowMs() >= end) { toast(`${ui.subj} has already ended, so attendance can't be opened.`); return; }
     S.sessions = S.sessions.filter(s => s.expiresAt > nowMs() && s.subject !== ui.subj);
     const code = sessionCode();
     S.sessions.push({ id: uid(), code, subject: ui.subj, date: ui.date, startedAt: nowMs(), expiresAt: Math.min(nowMs() + cfg.sessionMin * 60000, end || Infinity) });
-    save(); render(); toast('Check-in is open. Show the QR or code to the class.', 'ok');
+    save(); render(); toast('Attendance is open. Show the QR or code to the class.', 'ok');
   },
   extend: () => {
     const s = sessionFor(ui.subj, ui.date); if (!s) return;
     const end = subjectEndMs(ui.subj, ui.date) || Infinity;
-    if (s.expiresAt >= end) { toast(`Check-in can't stay open past the end of ${ui.subj}.`); return; }
+    if (s.expiresAt >= end) { toast(`Attendance can't stay open past the end of ${ui.subj}.`); return; }
     s.expiresAt = Math.min(s.expiresAt + 5 * 60000, end); save(); render();
   },
   endSession: () => {
@@ -62,7 +62,7 @@ export const actions = {
     const idx = el ? Array.prototype.indexOf.call(el.parentNode.children, el) : -1;
     const ghost = el && !reduce ? el.cloneNode(true) : null;
     if (ghost) { ghost.style.maxHeight = el.offsetHeight + 'px'; ghost.classList.remove('enter'); }
-    S.sessions = S.sessions.filter(s => !(s.subject === ui.subj && s.date === ui.date)); save(); render(); toast('Check-in closed.');
+    S.sessions = S.sessions.filter(s => !(s.subject === ui.subj && s.date === ui.date)); save(); render(); toast('Attendance closed.');
     if (ghost) {
       const page = $('#main .page'); if (!page) return;
       page.insertBefore(ghost, page.children[idx] || null);

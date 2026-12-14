@@ -63,7 +63,7 @@ function init() {
   $('#btnSettings').innerHTML = ic('sliders');
   if (lsGet('localStorage', 'attendxpress.collapsed')) $('#app').classList.add('collapsed');
 
-  // Opened from a check-in QR: remember the code, switch to the student view, clean the URL.
+  // Opened from an attendance QR: remember the code, switch to the student view, clean the URL.
   const m = /[?&]code=(\d{4})/.exec(location.search);
   if (m) {
     setPendingCode(m[1]);

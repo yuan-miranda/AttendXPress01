@@ -16,13 +16,13 @@ function headline(day) {
     ? (excuse.label === 'Excuse declined' ? { head: 'Excuse declined', sub: 'Your instructor declined it. Talk to your instructor.' } : { head: 'Excuse sent', sub: 'Waiting for your instructor.' })
     : { head: `You're absent for ${excuse.code}`, sub: 'You can send an excuse to your instructor.' };
   if (lateCode) return { head: `You're late for ${lateCode}`, sub: 'Get an admission slip to enter class.' };
-  if (done && !notYet && (act.length || ciList.length)) return { head: "You're checked in", sub: 'Nothing else to do. Enjoy your class.' };
-  if (act.length) return { head: 'Check-in is open', sub: '' };
+  if (done && !notYet && (act.length || ciList.length)) return { head: "You're marked present", sub: 'Nothing else to do. Enjoy your class.' };
+  if (act.length) return { head: 'Attendance is open', sub: '' };
   if (notYet && todays.length) {
     const first = todays.slice().sort((p, q) => toMin(p.start) - toMin(q.start))[0];
-    return { head: 'No class yet', sub: `Check-in opens when ${first.code} starts at ${fmtTime(first.start)}.` };
+    return { head: 'No class yet', sub: `Attendance opens when ${first.code} starts at ${fmtTime(first.start)}.` };
   }
-  if (todays.length) return { head: 'Not checked in yet', sub: 'Your instructor has not opened check-in. You can send a request.' };
+  if (todays.length) return { head: 'Not marked yet', sub: 'Your instructor has not opened attendance. You can send a request.' };
   return { head: 'No classes today', sub: '' };
 }
 

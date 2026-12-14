@@ -1,4 +1,4 @@
-/* Instructor attendance sheet: subject + date picker, QR check-in session and the roster.
+/* Instructor attendance sheet: subject + date picker, QR attendance session and the roster.
    A sheet is editable only once the class has started; past dates are locked (Edit unlocks a
    saved sheet for today). The roster itself is drawn by renderRoster() so marking stays fast. */
 import { esc, parse, todayStr, fmtDate, fmtTime, minToTime, toMin, nowMinutes, DOW } from '../../utils.js';
@@ -25,7 +25,7 @@ function sessionPanel(sess) {
       <div class="stack">
         <div class="code" aria-label="Class code">${sess.code.slice(0, 2)} ${sess.code.slice(2)}</div>
         <div>Closes in <span class="countdown" data-expires="${sess.expiresAt}"></span></div>
-        <div class="row-flex"><button class="btn small" data-act="extend">+5 min</button><button class="btn small danger" data-act="endSession">Close check-in</button></div>
+        <div class="row-flex"><button class="btn small" data-act="extend">+5 min</button><button class="btn small danger" data-act="endSession">Close attendance</button></div>
       </div></div>`;
 }
 
@@ -67,7 +67,7 @@ export function viewSheet() {
             ${SORTS.map(([v, l]) => `<option value="${v}" ${ui.sort === v ? 'selected' : ''}>${l}</option>`).join('\n            ')}
           </select>
           <button class="btn" data-act="markAll" ${locked ? 'disabled' : ''}>${ic('check')} Mark all present</button>
-          ${ui.date === today && !sess && !locked ? `<button class="btn gold" data-act="startSession">${ic('qr')} Start QR check-in</button>` : ''}
+          ${ui.date === today && !sess && !locked ? `<button class="btn gold" data-act="startSession">${ic('qr')} Start QR attendance</button>` : ''}
         </div>
         <div class="hint no-print">Tip: click a student's row, then press P, L, A or E. Arrow keys move up and down.</div>
         <div class="sumbar" id="sumBar"></div>

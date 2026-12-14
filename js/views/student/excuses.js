@@ -8,7 +8,7 @@ const STATUS_BADGE = { approved: ['p', 'Approved'], declined: ['a', 'Declined'],
 
 function requestRow(x) {
   const [cls, label] = STATUS_BADGE[x.status] || STATUS_BADGE.pending;
-  return `<div class="list-row"><div><strong>${x.kind === 'checkin' ? 'Check-in request - ' : ''}${esc(x.subject)} - ${esc(fmtDate(x.date))}</strong><br><small>${esc(x.reason)}${x.hasDoc ? ' - Will submit document' : ''}</small></div>
+  return `<div class="list-row"><div><strong>${x.kind === 'checkin' ? 'Attendance request - ' : ''}${esc(x.subject)} - ${esc(fmtDate(x.date))}</strong><br><small>${esc(x.reason)}${x.hasDoc ? ' - Will submit document' : ''}</small></div>
         <span class="badge ${cls}">${label}</span></div>`;
 }
 

@@ -64,6 +64,6 @@ export function initDeck() {
   document.addEventListener('click', e => {
     const d = e.target.closest && e.target.closest('#deck'); if (!d || e.target.closest('.deck-reset')) return;
     if (swiped) { swiped = false; return; }   // the click that ends a swipe
-    next();   // a tap flips to the next card; checking in is the big button's job
+    next();   // a tap flips to the next card; marking attendance is the big button's job
   });
 }

@@ -1,4 +1,4 @@
-/* Student modals: check in with a code or QR scan, request a check-in, and request an excuse.
+/* Student modals: mark attendance with a code or QR scan, request an attendance, and request an excuse.
    Phones in the simple view get compact versions of each. */
 import { $, esc, fmtDate, todayStr, toMin, nowMinutes } from '../utils.js';
 import { ic } from '../icons.js';
@@ -26,7 +26,7 @@ export function openExcuse(code, date) {
       </form>`);
 }
 
-/* ---- check-in request (no session open) ---- */
+/* ---- attendance request (no session open) ---- */
 function openCheckinRequest(msg) {
   if (needStudent()) return;
   const today = todayStr(), nowMin = nowMinutes();
@@ -35,18 +35,18 @@ function openCheckinRequest(msg) {
   const options = subs.map(s => `<option value="${esc(s.code)}">${esc(s.code)} - ${esc(s.name)}</option>`).join('');
   const intro = text => `<p class="${msg ? '' : 'muted'}" style="${msg ? 'color:var(--a)' : ''}">${esc(msg || text)}</p>`;
   if (isSimple()) {
-    openModal(`${modalHead('Request check-in')}
+    openModal(`${modalHead('Request attendance')}
       <form data-form="checkinReq" class="stack">
-        ${intro('No check-in is open. Ask your instructor to check you in.')}
+        ${intro('No attendance is open. Ask your instructor to check you in.')}
         <select name="subject" aria-label="Class" required>${options}</select>
         <input type="text" name="note" maxlength="120" aria-label="Note" placeholder="Note (optional)">
         <button class="btn primary" type="submit">Send request</button>
       </form>`);
     return;
   }
-  openModal(`${modalHead('Request to check in')}
+  openModal(`${modalHead('Request to mark attendance')}
       <form data-form="checkinReq" class="stack">
-        ${intro('No check-in is open right now. Send a request and your instructor can check you in.')}
+        ${intro('No attendance is open right now. Send a request and your instructor can check you in.')}
         <label class="field"><span class="lbl">Class</span><select name="subject" required>${options}</select></label>
         <label class="field"><span class="lbl">Date</span><input type="text" value="${esc(fmtDate(today, true))}" readonly></label>
         <label class="field"><span class="lbl">Note (optional)</span><input type="text" name="note" maxlength="120" placeholder="Example: My phone could not scan the code."></label>
@@ -54,7 +54,7 @@ function openCheckinRequest(msg) {
       </form>`);
 }
 
-/* ---- check in with a code ---- */
+/* ---- mark attendance with a code ---- */
 const fmtCode = v => { const d = String(v || '').replace(/\D/g, '').slice(0, 4); return d.length > 2 ? d.slice(0, 2) + ' ' + d.slice(2) : d; };
 // grey "00 00" placeholder behind the typed digits
 const ghostFor = v => {
@@ -69,29 +69,29 @@ export function openCheckin(prefill, msg) {
   if (!activeSessions().length) { openCheckinRequest(msg); return; }
   const v = fmtCode(prefill || '');
   if (isSimple()) {
-    openModal(`${modalHead('Check in to class')}
+    openModal(`${modalHead('Mark attendance')}
       <form data-form="checkin" class="stack">
         <label class="field"><span class="lbl">4-digit code (shown by your instructor) or scan QR</span>
           <div class="code-wrap sv-code">${codeInput(v)}<button type="button" class="scan-ic" data-act="scan" aria-label="Scan QR code">${ic('scanqr')}</button></div>
         </label>
         <p id="ciMsg" class="muted" role="alert"></p>
-        <button class="btn primary sv-submit" type="submit">Check in</button>
+        <button class="btn primary sv-submit" type="submit">Mark attendance</button>
       </form>`);
   } else {
-    openModal(`${modalHead('Check in to class')}
+    openModal(`${modalHead('Mark attendance')}
       <form data-form="checkin" class="stack">
         <label class="field"><span class="lbl">4-digit class code (shown by your instructor)</span>
           <div class="code-wrap">${codeInput(v)}</div>
         </label>
         <p id="ciMsg" class="muted" role="alert">You can also scan the QR code on the board.</p>
-        <div class="actions"><button type="button" class="btn" data-act="scan">${ic('camera')} Scan QR</button><button class="btn primary" type="submit">Check in</button></div>
+        <div class="actions"><button type="button" class="btn" data-act="scan">${ic('camera')} Scan QR</button><button class="btn primary" type="submit">Mark attendance</button></div>
       </form>`);
   }
   const input = $('.code-wrap input'), ghost = $('.code-ghost');
   if (input && ghost) input.addEventListener('input', () => { input.value = fmtCode(input.value); ghost.innerHTML = ghostFor(input.value); });
 }
 
-/** Success closes the modal (the button turns into CHECKED IN); errors reopen it with the message. */
+/** Success closes the modal (the button turns into MARKED); errors reopen it with the message. */
 export function showCheckInResult(res, code) {
   if (res.ok) { closeModal(); render(); return; }
   openCheckin(code, res.msg);
@@ -126,7 +126,7 @@ export async function openScan() {
           const r = window.jsQR(cx.getImageData(0, 0, w, h).data, w, h); if (r) vals = [r.data];
         }
         for (const raw of vals) {
-          const m = /[?&]code=(\d{4})/.exec(raw) || /^(\d{4})$/.exec(raw);   // a check-in link or a bare code
+          const m = /[?&]code=(\d{4})/.exec(raw) || /^(\d{4})$/.exec(raw);   // an attendance link or a bare code
           if (m) { closeModal(); showCheckInResult(await doCheckIn(m[1]), m[1]); return; }
         }
       } catch { /* keep trying */ }

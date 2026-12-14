@@ -5,7 +5,7 @@ The server is the only source of truth:
   - data.json     the class data (students, subjects, records, sessions, excuses). Browsers keep no copy.
   - accounts.json who can log in (never sent to browsers). Starting password = the "password" field, else the last 6 ID digits.
   - auth.json     hashed passwords people chose and login tokens (never sent to browsers).
-Browsers log in over /api/login, then open the websocket with their token. Check-in codes are checked here,
+Browsers log in over /api/login, then open the websocket with their token. Attendance codes are checked here,
 and automatic Late/Absent marks and automatic QR sessions are made here.
 Put it behind HTTPS (a reverse proxy or your host) before using it on the internet."""
 import asyncio, base64, hashlib, hmac, json, os, re, secrets, socket, struct, time
@@ -241,7 +241,7 @@ def is_late(sess):
 def do_checkin(acc, raw):
     """A student checks in with a 4-digit session code. The code is checked here, never in the browser."""
     if acc['role'] != 'student' or not any(s['id'] == acc['id'] for s in state['students']):
-        return {'ok': False, 'msg': 'Only students on the class list can check in.'}, []
+        return {'ok': False, 'msg': 'Only students on the class list can mark attendance.'}, []
     code = re.sub(r'\D', '', str(raw or ''))
     if len(code) != 4:
         return {'ok': False, 'msg': 'Please enter all 4 digits.'}, []
@@ -255,7 +255,7 @@ def do_checkin(acc, raw):
         return {'ok': False, 'msg': 'You are already marked %s for %s.' % (STATUS_LABEL.get(prev['s'], prev['s']), sess['subject'])}, []
     s = 'L' if is_late(sess) else 'P'
     dt = datetime.fromtimestamp(now / 1000, tz())
-    rec = {'s': s, 'n': 'Self check-in %d:%02d %s' % ((dt.hour + 11) % 12 + 1, dt.minute, 'pm' if dt.hour >= 12 else 'am')}
+    rec = {'s': s, 'n': 'Self attendance %d:%02d %s' % ((dt.hour + 11) % 12 + 1, dt.minute, 'pm' if dt.hour >= 12 else 'am')}
     op = {'p': ['records', k, acc['id']], 'v': rec}
     apply_ops(state, [op])
     return {'ok': True, 's': s}, [op]
@@ -312,7 +312,7 @@ EXCUSE_KEYS = {'id', 'kind', 'sid', 'subject', 'date', 'reason', 'hasDoc', 'stat
 
 
 def op_allowed(op, acc):
-    """Instructors may change the class data. Students may only send their own excuse and check-in requests
+    """Instructors may change the class data. Students may only send their own excuse and attendance requests
     (and mark their own decisions as seen); marks and sessions are made by the server or by instructors."""
     p = op.get('p') if isinstance(op, dict) else None
     if not isinstance(p, list) or not p or p[0] == 'passwords':

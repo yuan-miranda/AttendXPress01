@@ -23,11 +23,11 @@ export const subject = code => S.subjects.find(s => s.code === code);
 /** A student's mark for one class meeting ({ s, n } or undefined). */
 export const markOf = (code, date, sid) => (S.records[key(code, date)] || {})[sid];
 
-/** Open QR check-ins: started and not yet closed by the clock (so moving the test clock just moves along them). */
+/** Open QR attendances: started and not yet closed by the clock (so moving the test clock just moves along them). */
 export const activeSessions = () => S.sessions.filter(s => s.startedAt <= nowMs() && s.expiresAt > nowMs());
 export const sessionFor = (code, date) => activeSessions().find(s => s.subject === code && s.date === date);
 
-/* ---- requests (excuses and check-in requests share one list; kind: 'checkin' for the latter) ---- */
+/* ---- requests (excuses and attendance requests share one list; kind: 'checkin' for the latter) ---- */
 /** Subjects the signed-in teacher holds (everything when no teacher is picked, and always on the student side). */
 export const mine = () => (role === 'instructor' && teacher ? S.subjects.filter(s => s.instructor === teacher) : S.subjects);
 /** Requests for the signed-in teacher's subjects only. */
@@ -37,7 +37,7 @@ export const unseenDecisions = () => S.excuses.filter(x => x.sid === me && x.sta
 
 /** Absences of a student that do not already have an open or approved excuse, newest first. */
 export function excusable(sid) {
-  // An absence can be excused once: pending, approved and declined requests all use it up. (A declined check-in request does not.)
+  // An absence can be excused once: pending, approved and declined requests all use it up. (A declined attendance request does not.)
   const taken = new Set(S.excuses.filter(x => x.sid === sid && (x.kind !== 'checkin' || x.status !== 'declined')).map(x => `${x.subject}|${x.date}`));
   const list = [];
   for (const k in S.records) {
@@ -130,7 +130,7 @@ export function setMark(code, date, sid, st) {
   save();
 }
 
-/** When the subject ends on that date (ms), or null if it has no class that day. A QR check-in never outlasts this. */
+/** When the subject ends on that date (ms), or null if it has no class that day. A QR attendance never outlasts this. */
 export function subjectEndMs(code, date) {
   const sb = subject(code); if (!sb) return null;
   const ends = slotsOf(sb).filter(x => x.d === parse(date).getDay()).map(x => toMin(x.end));

@@ -8,14 +8,14 @@ import { render } from '../render.js';
 import { exportCsv } from '../views/instructor/reports.js';
 import { subjectForm, slotRow, nextSlot, readSlots } from '../modals/subject.js';
 
-/** Approve or decline a request. Approving marks Present (check-in) or Excused and opens that sheet. */
+/** Approve or decline a request. Approving marks Present (attendance) or Excused and opens that sheet. */
 function resolveRequest(id, ok) {
   const x = S.excuses.find(e => e.id === id); if (!x) return;
   x.status = ok ? 'approved' : 'declined'; x.seen = false;
   const checkin = x.kind === 'checkin';
   if (ok) {
     const k = key(x.subject, x.date); const rec = S.records[k] || (S.records[k] = {});
-    rec[x.sid] = checkin ? { s: 'P', n: 'Check-in request approved' } : { s: 'E', n: 'Excused: ' + x.reason };
+    rec[x.sid] = checkin ? { s: 'P', n: 'Attendance request approved' } : { s: 'E', n: 'Excused: ' + x.reason };
     ui.subj = x.subject; ui.date = x.date; ui.all = true;
   }
   save(); render();

@@ -1,4 +1,4 @@
-/* QR code for a check-in session: an SVG with square eyes and the STI logo in a cleared center.
+/* QR code for an attendance session: an SVG with square eyes and the STI logo in a cleared center.
    Uses the qrcode-generator library (vendor/qrcode.js) with high error correction so the logo still scans. */
 import { sync } from './sync.js';
 

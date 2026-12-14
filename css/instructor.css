@@ -497,3 +497,46 @@
   .list-row.admin-row > div.admin-actions.admin-actions { width: 100%; }
   .admin-actions .btn { flex: 1; }
 }
+
+/* phone: tighter today's-classes rows */
+@media (max-width: 599px) {
+  .class-item { gap: 8px; padding: 6px 10px; }
+  .class-time { width: 58px; font-size: .72rem; }
+  .class-body { font-size: .8rem; line-height: 1.25; }
+  .class-body small { font-size: .7rem; }
+  .class-item .btn.small { padding: 6px 9px; font-size: .74rem; min-height: 32px; }
+}
+
+/* phone: tighter request rows */
+@media (max-width: 599px) {
+  .list-row:has(.actions) { font-size: .8rem; padding: 8px 10px; gap: 10px; line-height: 1.3; }
+  .list-row:has(.actions) small { font-size: .72rem; line-height: 1.3; }
+  .list-row .actions .btn { height: 30px; min-height: 30px; font-size: .74rem; padding: 0 12px; }
+  .list-row .actions { gap: 6px; }
+}
+
+/* phone: smaller report heading and table */
+@media (max-width: 599px) {
+  .card:has(table.tbl) > .card-title h2 { font-size: .95rem; line-height: 1.25; }
+  .card:has(table.tbl) > .card-title small { font-size: .72rem; }
+  table.tbl { font-size: .76rem; }
+  table.tbl th { font-size: .62rem; }
+  table.tbl th, table.tbl td { padding: 5px 6px; }
+}
+
+/* phone: tighter list rows everywhere (class, students, subjects) */
+@media (max-width: 599px) {
+  .list-row { font-size: .8rem; padding: 8px 10px; gap: 10px; line-height: 1.3; }
+  .list-row small { font-size: .7rem; line-height: 1.3; }
+  .list-row .icon-btn, .list-row .btn.icon { width: 30px; height: 30px; }
+}
+
+/* phone: smaller page intro text and admin buttons */
+@media (max-width: 599px) {
+  .page-head p { font-size: .76rem; line-height: 1.35; }
+  .page-head h1 { font-size: 1.25rem; }
+  .admin-actions .btn { height: 30px; font-size: .74rem; padding: 0 10px; }
+}
+
+/* space between a name and its badge */
+.list-row > div .badge { margin-left: 8px; }

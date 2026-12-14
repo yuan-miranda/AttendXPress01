@@ -1,7 +1,7 @@
 /* Live sync with the server. The server owns the data: after login the full state arrives over the websocket,
    and each save() sends only the changes as patch ops ({ p: path, v: value } or { p: path, d: 1 } to delete).
    Array items are addressed by id or code. The server decides which changes a person may make and puts the
-   device back in step when it refuses one. Check-in codes are sent to the server, never checked here. */
+   device back in step when it refuses one. Attendance codes are sent to the server, never checked here. */
 import { S, role, me, pendingCode, setState, setSynced, setBooting, setAccount, takePendingCode } from './state.js';
 import { pendingCount, unseenDecisions, student, clearStatsCache } from './attendance.js';
 import { givenName } from './utils.js';
@@ -79,25 +79,25 @@ const toastedDecisions = new Set();
 function afterRemote(pendingBefore) {
   if (role === 'instructor' && pendingCount() > pendingBefore) {
     const n = S.excuses.filter(x => x.status === 'pending').sort((p, q) => q.createdAt - p.createdAt)[0], st = n && student(n.sid);
-    toast(`New ${n && n.kind === 'checkin' ? 'check-in' : 'excuse'} request${st ? ' from ' + givenName(st.name) : ''}.`, 'ok');
+    toast(`New ${n && n.kind === 'checkin' ? 'attendance' : 'excuse'} request${st ? ' from ' + givenName(st.name) : ''}.`, 'ok');
   }
   if (role === 'student' && me) {
     const d = unseenDecisions().sort((p, q) => q.createdAt - p.createdAt)[0];
     if (d && !toastedDecisions.has(d.id + d.status)) {
       toastedDecisions.add(d.id + d.status);
-      toast(`Your ${d.kind === 'checkin' ? 'check-in' : 'excuse'} request was ${d.status}.`, d.status === 'approved' ? 'ok' : 'err');
+      toast(`Your ${d.kind === 'checkin' ? 'attendance' : 'excuse'} request was ${d.status}.`, d.status === 'approved' ? 'ok' : 'err');
     }
   }
   if (!modalOpen()) render();
 }
 
-/** Opens the check-in modal for a QR link once we know who the student is. */
+/** Opens the attendance modal for a QR link once we know who the student is. */
 function maybeOpenPending() { if (pendingCode && me) openCheckin(takePendingCode()); }
 
-const waiting = [];   // check-ins sent to the server, waiting for its answer
+const waiting = [];   // attendances sent to the server, waiting for its answer
 function settleCheckIns(res) { while (waiting.length) { const w = waiting.shift(); clearTimeout(w.t); w.done(res); } }
 
-/** Sends a check-in code to the server and resolves with { ok, msg? }. */
+/** Sends an attendance code to the server and resolves with { ok, msg? }. */
 export function sendCheckIn(code) {
   return new Promise(done => {
     if (!sync.ws || sync.ws.readyState !== 1 || !sync.ready) { done({ ok: false, msg: 'No connection to the server. Try again in a moment.' }); return; }

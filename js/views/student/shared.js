@@ -5,10 +5,10 @@ import { sBadge, sessionFor } from '../../attendance.js';
 
 const SLIP_URL = 'https://sti-admission.vercel.app/';
 
-/** The big button: Excuse, Admission slip, or Check in (greyed out with a done label when there is nothing to do). */
+/** The big button: Excuse, Admission slip, or Mark attendance (greyed out with a done label when there is nothing to do). */
 export function checkinButton(day) {
   const { act, done, requested, excuse, lateCode, doneLabel } = day;
-  if (day.closed && !lateCode) return `<button class="checkin done" data-act="openCheckin" disabled aria-disabled="true"><span class="checkin-tx"><strong>Check in</strong></span></button>`;   // excuse declined: greyed out like "no class yet"
+  if (day.closed && !lateCode) return `<button class="checkin done" data-act="openCheckin" disabled aria-disabled="true"><span class="checkin-tx"><strong>Mark attendance</strong></span></button>`;   // excuse declined: greyed out like "no class yet"
   if (excuse) {
     return `<button class="checkin excuse${excuse.sent ? ' done' : ''}" data-act="openExcuse" data-code="${esc(excuse.code)}" data-date="${excuse.date}"${excuse.sent ? ' disabled aria-disabled="true"' : ''}>`
       + `<span class="checkin-tx"><strong>${excuse.sent ? esc(excuse.label || 'Excuse sent') : 'Excuse'}</strong></span></button>`;
@@ -17,7 +17,7 @@ export function checkinButton(day) {
     return `<a class="checkin slip" href="${SLIP_URL}" target="_blank" rel="noopener"><span class="checkin-tx"><strong>Admission slip</strong></span></a>`;
   }
   return `<button class="checkin ${act.length && !done ? 'open' : ''}${done ? ' done' : ''}" data-act="openCheckin"${done ? ' disabled aria-disabled="true"' : ''}>
-        <span class="checkin-tx"><strong>${requested ? 'Request sent' : doneLabel || 'Check in'}</strong></span>
+        <span class="checkin-tx"><strong>${requested ? 'Request sent' : doneLabel || 'Mark attendance'}</strong></span>
       </button>`;
 }
 
@@ -26,7 +26,7 @@ export function classRow(s, rec, now, today) {
   const nowMin = nowMinutes(now);
   let tag;
   if (rec && rec.s) tag = sBadge(rec.s, rec.auto);
-  else if (sessionFor(s.code, today)) tag = '<span class="badge info">Check-in open</span>';
+  else if (sessionFor(s.code, today)) tag = '<span class="badge info">Attendance open</span>';
   else if (toMin(s.start) <= nowMin && nowMin < toMin(s.end)) tag = '<span class="badge info">Happening now</span>';
   else if (nowMin >= toMin(s.end)) tag = '<span class="badge none">No record</span>';
   else tag = '<span class="badge none">Upcoming</span>';

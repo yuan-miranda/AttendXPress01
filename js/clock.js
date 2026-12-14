@@ -21,6 +21,6 @@ export function startClock() {
   let redraw = false, closed = false;
   setInterval(() => {
     if (tickClock()) { redraw = true; closed = true; }
-    if (redraw && !modalOpen()) { render(); if (closed) toast('Check-in closed.'); redraw = closed = false; }
+    if (redraw && !modalOpen()) { render(); if (closed) toast('Attendance closed.'); redraw = closed = false; }
   }, 1000);
 }

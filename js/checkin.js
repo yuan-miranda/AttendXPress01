@@ -1,4 +1,4 @@
-/* Student check-in rules: what the big button should do today, and checking in with a code. */
+/* Student attendance rules: what the big button should do today, and marking attendance with a code. */
 import { S } from './state.js';
 import { nowDate } from './time.js';
 import { todayStr, toMin, nowMinutes } from './utils.js';
@@ -9,12 +9,12 @@ import { sendCheckIn } from './sync.js';
 /**
  * Everything the student home screens need to know about today, for one student.
  *   todays    - today's class meetings (sorted by start)
- *   act       - open QR check-in sessions today
+ *   act       - open QR attendance sessions today
  *   ciList    - subjects the button checks in to (open sessions, else today's classes)
- *   requested - a check-in request is waiting for the instructor
+ *   requested - an attendance request is waiting for the instructor
  *   notYet    - no session is open and no class has started yet
- *   allIn     - checked in (any status except Absent) to everything in ciList
- *   done      - nothing to check in to right now (button greyed out)
+ *   allIn     - marked (any status except Absent) to everything in ciList
+ *   done      - nothing to do right now (button greyed out)
  *   excuse    - { code, date, sent } when marked Absent in a class that has started
  *   lateCode  - subject marked Late in a class that has started (admission slip)
  *   doneLabel - 'Checked in' / 'Excused' for a finished day, else ''
@@ -25,7 +25,7 @@ export function studentDay(st, now = nowDate()) {
   const act = activeSessions().filter(s => s.date === today);
   const mark = code => { const r = S.records[key(code, today)]; return r && r[st.id]; };
   const status = code => { const v = mark(code); return v && v.s; };
-  const isIn = code => { const v = mark(code); return !!(v && v.s && v.s !== 'A' && !v.auto); };   // automatic marks are not a check-in
+  const isIn = code => { const v = mark(code); return !!(v && v.s && v.s !== 'A' && !v.auto); };   // automatic marks are not an attendance
 
   const ciList = act.length ? act.map(s => s.subject) : Array.from(new Set(todays.map(s => s.code)));
   const requested = !act.length && S.excuses.some(x => x.kind === 'checkin' && x.sid === st.id && x.status === 'pending' && x.date === today);
