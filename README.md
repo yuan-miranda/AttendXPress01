@@ -6,12 +6,13 @@ Plain HTML, CSS and JavaScript. No frameworks, no build step, no packages to ins
 ## Project overview
 
 - **System title:** AttendXPress
-- **Section and group:** BSIT 2B / [Group number or name]
+- **Section and group:** BSIT 2B / stiers
 - **Members:**
-  - [Member 1]
-  - [Member 2]
-  - [Member 3]
-  - [Member 4]
+  - Allen Mencero
+  - Jam Castro
+  - Pia Miranda
+  - Mark Razzel Cruz
+  - Yuan Ezekiel Miranda
 - **Tools and language:** HTML, CSS, JavaScript (frontend); Python 3.8+ (backend server with WebSocket live sync); VS Code / any text editor; modern web browser
 - **Start here:** `server.py` (run the server, then open `http://localhost:3000`; `index.html` is the main page shell)
 - **How to run:**
