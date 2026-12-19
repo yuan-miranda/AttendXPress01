@@ -3,6 +3,32 @@
 A student-friendly attendance app for **BSIT 2B, STI College Baliuag**: big buttons, plain words, made for phones first.
 Plain HTML, CSS and JavaScript. No frameworks, no build step, no packages to install.
 
+## Project overview
+
+- **System title:** AttendXPress
+- **Section and group:** BSIT 2B / [Group number or name]
+- **Members:**
+  - [Member 1]
+  - [Member 2]
+  - [Member 3]
+  - [Member 4]
+- **Tools and language:** HTML, CSS, JavaScript (frontend); Python 3.8+ (backend server with WebSocket live sync); VS Code / any text editor; modern web browser
+- **Start here:** `server.py` (run the server, then open `http://localhost:3000`; `index.html` is the main page shell)
+- **How to run:**
+  1. Install Python 3.8 or newer.
+  2. In this folder, run `python server.py`.
+  3. Open `http://localhost:3000` on this computer (or `http://192.168.x.x:3000` on phones on the same Wi-Fi) and log in with a school email.
+- **Main features:**
+  - Role-based access for **Students**, **Instructors**, and **Admins**
+  - Mobile-first simplified student check-in (QR code scan, 4-digit code, or attendance/excuse requests) and full view (home, subjects, attendance calendar/history, excuses)
+  - Instructor attendance sheet (`P` / `L` / `A` / `E`), live QR attendance sessions with countdown, request approvals, and reports (CSV export / print)
+  - Live sync across devices via WebSockets and automatic Late/Absent marking
+- **Known limitations:**
+  - Must be run through `server.py` (opening `index.html` directly or using a static server does not work)
+  - Data is stored locally in JSON files (`data.json`, `auth.json`, `accounts.json`) rather than a database; editing them while the server is running will be overwritten from memory
+  - Requires a host that supports persistent Python processes and WebSockets (not suitable for serverless platforms like Vercel)
+  - No built-in HTTPS; requires a reverse proxy for production deployment
+
 ## Screenshots
 
 Student, simplified view (the default on phones), light and dark:

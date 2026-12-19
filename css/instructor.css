@@ -540,3 +540,78 @@
 
 /* space between a name and its badge */
 .list-row > div .badge { margin-left: 8px; }
+
+/* phone, full view: smaller class rows (same as the simplified view) */
+@media (max-width: 899px) {
+  .card .class-item { gap: 6px; padding: 5px 8px; }
+  .card .class-time { width: 50px; font-size: .62rem; line-height: 1.2; }
+  .card .class-body { font-size: .7rem; line-height: 1.2; }
+  .card .class-body small { font-size: .6rem; }
+  .card .class-item .badge { font-size: .6rem; padding: 2px 6px; }
+  .card .card-title h2 { font-size: .88rem; }
+}
+
+/* phone: the big button is the same size everywhere (student full view, simplified view, instructor) */
+@media (max-width: 899px) {
+  .checkin { min-height: 66px; padding: 12px 18px; }
+  .checkin-tx strong { font-size: 1.2rem; }
+}
+
+/* phone, student full view: no time column in Today's classes (same as the simplified view) */
+@media (max-width: 899px) {
+  .class-item:has(.badge) .class-time { display: none; }
+}
+
+/* phone: fix cramped controls (schedule times, reports filters, attendance toolbar) */
+@media (max-width: 599px) {
+  .slot-row { grid-template-columns: 70px 1fr 1fr 36px; gap: 6px; }
+  .slot-row select, .slot-row input { padding: 8px 6px; font-size: .88rem; }
+  .slot-row input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+  .card.no-print .grid.cols-4 > .row-flex { grid-column: 1 / -1; }
+  .card.no-print .grid.cols-4 > .row-flex .btn { flex: 1; justify-content: center; }
+  [data-act="markAll"] { white-space: nowrap; font-size: .8rem; padding-left: 8px; padding-right: 8px; }
+}
+
+/* phones: scale everything down a bit (many phones show text larger than a desktop preview) */
+@media (max-width: 480px) {
+  html { font-size: 14px; }
+}
+/* checkbox + label stay on one line */
+label.row-flex:has(input[type="checkbox"]) { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; }
+label.row-flex input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; flex: none; margin: 0; }
+/* subject ring: percentage must fit inside the circle */
+.subj-ring .ring .pct { font-size: .66rem; letter-spacing: -.02em; }
+
+/* checkbox label text matches the other form text */
+label.row-flex:has(input[type="checkbox"]) span { font-size: .85rem; line-height: 1.3; }
+
+/* phone: name + badge wrap cleanly (no indent), compact report filters and request buttons */
+@media (max-width: 599px) {
+  .list-row > div > strong { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .list-row > div > strong .badge { margin-left: 0; }
+  .card.no-print .field select { font-size: .82rem; min-height: 34px; padding: 4px 28px 4px 10px; background-position: right 10px center; }
+  .card.no-print .field .lbl { font-size: .72rem; }
+  .list-row .actions .btn { font-size: .8rem; }
+}
+
+/* desktop: Today's class buttons are all the same width (phones keep their natural size) */
+@media (min-width: 600px) {
+  .class-item > .btn { width: 160px; justify-content: center; text-align: center; white-space: nowrap; }
+}
+
+/* phone: long class names and the button text end in "..." instead of wrapping or overflowing */
+@media (max-width: 599px) {
+  .class-item > .class-body { min-width: 0; flex: 1 1 0; }
+  .class-item .class-body strong, .class-item .class-body small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .class-item > .btn { flex: none; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; text-align: center; }
+}
+
+/* phone: time column stays on one line (ends in "..."), and the row buttons are the same size */
+@media (max-width: 599px) {
+  .class-item > .class-time { width: 64px; flex: none; overflow: hidden; }
+  .class-item > .class-time, .class-item > .class-time small { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; display: block; }
+  .class-item > .btn { width: 108px; max-width: 108px; }
+}
+
+/* reports toolbar: CSV and Print share the width of their cell */
+.card.no-print .grid.cols-4 > .row-flex .btn { flex: 1; justify-content: center; }

@@ -17,7 +17,7 @@ import { sendCheckIn } from './sync.js';
  *   done      - nothing to do right now (button greyed out)
  *   excuse    - { code, date, sent } when marked Absent in a class that has started
  *   lateCode  - subject marked Late in a class that has started (admission slip)
- *   doneLabel - 'Checked in' / 'Excused' for a finished day, else ''
+ *   doneLabel - 'Attendance marked' / 'Excused' for a finished day, else ''
  */
 export function studentDay(st, now = nowDate()) {
   const today = todayStr(), nowMin = nowMinutes(now);
@@ -44,7 +44,7 @@ export function studentDay(st, now = nowDate()) {
   const lateCode = !excuse && !act.length ? ciList.find(c => started.has(c) && status(c) === 'L') : undefined;
 
   const marks = S.subjects.map(x => mark(x.code)).filter(v => v && v.s && v.s !== 'A' && !v.auto).map(v => v.s);
-  const doneLabel = allIn || (done && !requested && marks.length) ? (marks.length && marks.every(v => v === 'E') ? 'Excused' : 'Checked in') : '';
+  const doneLabel = allIn || (done && !requested && marks.length) ? (marks.length && marks.every(v => v === 'E') ? 'Excused' : 'Attendance marked') : '';
 
   return { st, now, today, nowMin, todays, act, ciList, requested, notYet, allIn, done, excuse, closed, lateCode, doneLabel };
 }

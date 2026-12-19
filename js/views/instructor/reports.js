@@ -76,7 +76,7 @@ export function viewReports() {
       </div></div>
       <div class="card">
         <h2 class="print-only" style="margin-bottom:6px">STI College Baliuag - Attendance Summary</h2>
-        <div class="card-title"><div><h2>${esc(reportTitle(r))}</h2><small>${bad} student${bad === 1 ? '' : 's'} with a warning or FDA risk (based on whole-term absences)</small></div></div>
+        <div class="card-title"><div><h2 class="print-only">${esc(reportTitle(r))}</h2><small>${bad} student${bad === 1 ? '' : 's'} with a warning or FDA risk (based on whole-term absences)</small></div></div>
         <div class="table-wrap"><table class="tbl"><thead><tr>${COLUMNS.map(headCell).join('')}</tr></thead>
         <tbody>${sortRows(r.rows).map(bodyRow).join('')}</tbody></table></div>
         <p class="print-only" style="margin-top:10px;font-size:.8rem">Attendance % = (Present + Late) / (Present + Late + Absent). Excused absences are not counted against the student. FDA limit: ${cfg.maxAbs} absences per subject.</p>

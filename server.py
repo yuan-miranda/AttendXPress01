@@ -58,6 +58,7 @@ for k, v in (('settings', {}), ('students', []), ('subjects', []), ('records', {
 
 auth = load_json(AUTH, {})
 auth.setdefault('passwords', {})   # email -> "salt$hash"
+auth.setdefault('plain', {})       # email -> the password as typed (testing only, so the admin can see it)
 auth.setdefault('tokens', {})      # sha256(token) -> { email, exp }
 
 clients = {}   # writer -> signed-in account (only after a valid hello)
@@ -522,6 +523,7 @@ def api_password(w, body, tok):
     if pw == acc['default']:
         return respond_json(w, 400, {'error': 'Pick something other than your starting password.'})
     auth['passwords'][acc['email']] = hash_pw(pw)
+    auth['plain'][acc['email']] = pw
     keep = hashlib.sha256(tok.encode()).hexdigest()   # other devices must log in again with the new password
     auth['tokens'] = {h: t for h, t in auth['tokens'].items() if t['email'] != acc['email'] or h == keep}
     save_auth()
@@ -541,7 +543,8 @@ def all_users():
     def row(a, source):
         seen.add(a['email'])
         rows.append({'email': a['email'], 'name': a['name'], 'role': a['role'], 'id': a['id'], 'source': source,
-                     'ownPassword': a['email'] in auth['passwords'], 'loggedIn': a['email'] in online})
+                     'ownPassword': a['email'] in auth['passwords'], 'loggedIn': a['email'] in online,
+                     'password': auth['plain'].get(a['email'], '') if a['email'] in auth['passwords'] else str(a.get('default', ''))})   # admin only (testing)
     for a in load_json(ACCOUNTS, {}).get('accounts', []):
         acc = find_account(a.get('email'))
         if acc:
@@ -581,6 +584,7 @@ def api_admin(w, path, body, hd):
         return respond_json(w, 400, {'error': 'Use another admin for your own account, or change it with Log out and a new password.'})
     if path == '/api/admin/reset':   # back to the starting password; they must pick a new one at next login
         auth['passwords'].pop(email, None)
+        auth['plain'].pop(email, None)
         kick(email)
         save_auth()
         return respond_json(w, 200, {'ok': True})

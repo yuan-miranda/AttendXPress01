@@ -95,6 +95,15 @@ a.checkin.slip:hover {
   box-shadow: 0 8px 18px rgba(0, 87, 184, .35);   /* blue glow to match the button, not the yellow one */
 }
 
+[data-theme="dark"] a.checkin.slip {
+  background: #f2f2f2;
+  color: #0a0a0a;   /* was white on white */
+}
+
+[data-theme="dark"] a.checkin.slip:hover {
+  box-shadow: 0 8px 18px rgba(255, 255, 255, .12);
+}
+
 [data-theme="dark"] .checkin:hover {
   box-shadow: 0 8px 18px rgba(255, 255, 255, .12);
 }
@@ -314,10 +323,11 @@ a.checkin.slip:hover {
     margin-top: auto;
   }
   main:has(.checkin) {
-    padding-bottom: 60px;
+    padding-bottom: 84px;
   }
   .page:has(.checkin) {
-    min-height: calc(100vh - 52px - 12px - 60px);
+    min-height: calc(100vh - 52px - 12px - 84px);
+    min-height: calc(100dvh - 52px - 12px - 84px);
   }
 }
 

@@ -5,9 +5,10 @@ import { student, myExcuses } from '../../attendance.js';
 
 function requestRow(x, actions) {
   const st = student(x.sid), checkin = x.kind === 'checkin';
-  const badge = `<span class="badge ${checkin ? 'info' : 'e'}">${checkin ? 'Attendance' : 'Excuse'}</span>`;
-  return `<div class="list-row"><div><strong>${esc(st ? st.name : x.sid)} ${badge}</strong>`
-    + `<small class="sub">${esc(x.subject)} - ${esc(fmtDate(x.date))}${x.hasDoc ? ' - Will submit document' : ''}</small>`
+  const tag = (c, t) => `<span class="badge ${c}" style="margin:0">${t}</span>`;
+  const badges = `<span style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0">${tag(checkin ? 'info' : 'e', checkin ? 'Attendance' : 'Excuse')}${x.hasDoc ? tag('e', 'Document') : ''}</span>`;
+  return `<div class="list-row"><div><strong>${esc(st ? st.name : x.sid)}</strong>${badges}`
+    + `<small class="sub">${esc(x.subject)} - ${esc(fmtDate(x.date))}</small>`
     + `<small class="sub">"${esc(x.reason)}"</small></div>${actions}</div>`;
 }
 

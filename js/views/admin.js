@@ -12,9 +12,9 @@ function rows(all) {
   if (!list.length) return '<div class="empty"><p>No accounts.</p></div>';
   return list.map(u => `<div class="list-row admin-row"><div class="admin-info"><strong class="admin-name">${esc(u.name)} <span class="badge ${u.role === 'student' ? 'info' : 'e'}">${ROLE[u.role] || esc(u.role)}</span></strong>`
     + `<small class="sub">${esc(u.email)}</small>`
-    + `<small class="sub">${u.ownPassword ? 'Has chosen a password' : 'Still on the starting password'}${u.loggedIn ? ' - logged in' : ''}</small></div>`
+    + `<small class="sub">${u.ownPassword ? 'Password: <b>' + (u.password ? esc(u.password) : 'not saved (set before this change)') + '</b>' : 'Starting password: <b>' + esc(u.password || '') + '</b>'}${u.loggedIn ? ' - logged in' : ''}</small></div>`
     + `<div class="admin-actions"><button class="btn small" data-act="adminSignout" data-email="${esc(u.email)}"${u.loggedIn ? '' : ' disabled'}>Sign out</button>`
-    + `<button class="btn small danger" data-act="adminReset" data-email="${esc(u.email)}" data-name="${esc(u.name)}">Reset password</button></div></div>`).join('');
+    + `<button class="btn small danger" data-act="adminReset" data-email="${esc(u.email)}" data-name="${esc(u.name)}"${u.ownPassword ? '' : ' disabled'}>Reset password</button></div></div>`).join('');
 }
 
 function paint() {
@@ -34,7 +34,7 @@ export async function loadUsers(force) {
 
 export function viewAdmin() {
   loadUsers();
-  return `<section class="page"><div class="page-head"><div><h1>Admin</h1><p>Accounts and passwords. Resetting a password signs the person out and puts them back on their starting password (they pick a new one at next login).</p></div></div>
+  return `<section class="page"><div class="page-head"><div><h1>Accounts</h1><p>Accounts and passwords. Resetting a password signs the person out and puts them back on their starting password (they pick a new one at next login).</p></div></div>
       <div class="card flush"><div class="card-title"><h2>Accounts</h2>
         <select data-ui="adminRole" aria-label="Category">${[['', 'All'], ['admin', 'Admins'], ['instructor', 'Instructors'], ['student', 'Students']].map(([v, n]) => `<option value="${v}"${(ui.adminRole || '') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></div><div id="adminUsers">${users ? rows(users) : '<div class="empty"><p>Loading...</p></div>'}</div></div></section>`;
 }

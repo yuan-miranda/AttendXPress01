@@ -7,10 +7,11 @@ import { entriesOn } from '../../schedule.js';
 import { mine, key, levelOf, riskList, overallRate } from '../../attendance.js';
 
 function todayRow(s, today) {
+  const nm = nowMinutes(), live = toMin(s.start) <= nm && nm < toMin(s.end);
   const rec = S.records[key(s.code, today)]; const marked = rec ? Object.values(rec).filter(x => x.s).length : 0;
   return `<div class="class-item"><div class="class-time">${fmtTime(s.start)}<small>to ${fmtTime(s.end)}</small></div>
             <div class="class-body"><strong>${esc(s.code)} - ${esc(s.name)}</strong><small>${esc(s.room)} - ${marked}/${S.students.length} marked</small></div>
-            <button class="btn primary small" data-act="openSheet" data-code="${esc(s.code)}">Take attendance</button></div>`;
+            <button class="btn small${live ? ' primary' : ''}" data-act="openSheet" data-code="${esc(s.code)}">${live ? 'Take attendance' : 'View sheet'}</button></div>`;
 }
 
 function riskRows(risk) {

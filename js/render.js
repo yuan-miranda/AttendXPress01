@@ -79,7 +79,7 @@ export function render() {
     if (unseen.length) { unseen.forEach(x => { x.seen = true; }); save(); }
   }
 
-  const items = NAV[role].concat(acc && acc.role === 'admin' ? [['admin', 'Admin', 'users']] : []);
+  const items = NAV[role].concat(acc && acc.role === 'admin' ? [['admin', 'Accounts', 'users']] : []);
   if (!ui.view || !items.some(i => i[0] === ui.view)) ui.view = items[0][0];
   if (!ui.subj || !subject(ui.subj)) ui.subj = mine()[0] ? mine()[0].code : null;
   if (!ui.histSubj || (ui.histSubj !== 'all' && !subject(ui.histSubj))) ui.histSubj = 'all';

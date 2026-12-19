@@ -58,4 +58,20 @@
   th.sortable::after {
     display: none;
   }
+  .table-wrap {
+    overflow: visible;
+  }
+  table.tbl {
+    font-size: .75rem;
+    table-layout: auto;
+  }
+  table.tbl td,
+  table.tbl th {
+    white-space: normal;
+    padding: 3px 4px;
+  }
+  table.tbl th {
+    font-size: .62rem;
+    letter-spacing: 0;
+  }
 }
